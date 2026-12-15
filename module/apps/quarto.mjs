@@ -14,6 +14,8 @@ import {
 	decoracaoDe,
 	geometriaDaPeca,
 	imagensDoQuarto,
+	moveisDoQuarto,
+	nomeEnviado,
 	lerCatalogo,
 	luzesDoQuarto,
 	pecasDoQuarto,
@@ -93,6 +95,7 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 			escolherImagem: QuartoApp.#escolherImagem,
 			esquecerImagem: QuartoApp.#esquecerImagem,
 			enviarImagem: QuartoApp.#enviarImagem,
+			enviarMovel: QuartoApp.#enviarMovel,
 			imagemDoServidor: QuartoApp.#imagemDoServidor,
 			moldura: QuartoApp.#moldura,
 			formato: QuartoApp.#formato,
@@ -194,6 +197,7 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 			].map((a) => ({ ...a, ativa: a.id === this.aba })),
 			aba: this.aba,
 			mobilia: {
+				proprios: moveisDoQuarto(cena).map((src) => ({ src, nome: nomeEnviado(src) })),
 				vazio: catalogo.length === 0,
 				total: catalogo.length,
 				busca: this.busca,
@@ -255,7 +259,8 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 			this.quadro.imagem = e.target.value.trim();
 			this.render();
 		});
-		html.querySelector("input[name=arquivoImagem]")?.addEventListener("change", (e) => this.#enviarArquivo(e.target.files?.[0]));
+		html.querySelector("input[name=arquivoImagem]")?.addEventListener("change", (e) => this.#enviarArquivo(e.target.files?.[0], "quadro"));
+		html.querySelector("input[name=arquivoMovel]")?.addEventListener("change", (e) => this.#enviarArquivo(e.target.files?.[0], "movel"));
 		html.querySelector("select[name=aluno]")?.addEventListener("change", async (e) => {
 			await vincularQuarto(this.cena, game.actors.get(e.target.value) ?? null);
 			this.render();
@@ -347,13 +352,20 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		await this.#pedir("atualizar", { tipo: "AmbientLight", mudancas: [{ _id: id, config: dados.config }] });
 	}
 
-	async #enviarArquivo(arquivo) {
+	async #enviarArquivo(arquivo, destino = "quadro") {
 		if (!arquivo) return;
 		if (!arquivo.type.startsWith("image/")) return ui.notifications.warn("Escolha um arquivo de imagem.");
 		ui.notifications.info("Enviando a imagem…");
-		const dataUrl = await reduzirImagem(arquivo);
-		const caminho = await this.#pedir("enviarImagem", { dataUrl, nome: arquivo.name.replace(/\.\w+$/, "") });
+		const nome = arquivo.name.replace(/\.\w+$/, "");
+		const dataUrl = await reduzirImagem(arquivo, 1024, { transparente: destino === "movel" });
+		const caminho = await this.#pedir("enviarImagem", { dataUrl, nome, destino });
 		if (!caminho) return;
+		if (destino === "movel") {
+			this.render();
+			/* Já entra seguindo o mouse, se o quarto estiver aberto no mapa. */
+			if (canvas.scene?.id === this.cena.id) await this.#posicionarMovel(caminho, nomeEnviado(caminho));
+			return;
+		}
 		this.quadro.imagem = caminho;
 		this.render();
 	}
@@ -391,9 +403,11 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 	}
 
 	static async #colocarMovel(event, alvo) {
+		await this.#posicionarMovel(alvo.dataset.src, alvo.dataset.nome);
+	}
+
+	async #posicionarMovel(src, nome) {
 		if (!this.#garantirCena()) return;
-		const src = alvo.dataset.src;
-		const nome = alvo.dataset.nome;
 		const textura = await foundry.canvas.loadTexture(src);
 		if (!textura) return ui.notifications.warn("Não consegui carregar a imagem.");
 		const grade = canvas.grid.size;
@@ -428,9 +442,13 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		this.render();
 	}
 
+	static #enviarMovel() {
+		this.element.querySelector("input[name=arquivoMovel]")?.click();
+	}
+
 	static async #esquecerImagem(event, alvo) {
 		event.stopPropagation();
-		await this.#pedir("esquecerImagem", { src: alvo.dataset.src });
+		await this.#pedir("esquecerImagem", { src: alvo.dataset.src, destino: alvo.dataset.destino || "quadro" });
 		if (this.quadro.imagem === alvo.dataset.src) this.quadro.imagem = "";
 		this.render();
 	}

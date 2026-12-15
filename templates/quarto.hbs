@@ -29,6 +29,19 @@
 
 	<section class="aa-quarto-rolagem">
 		{{#if (eq aba "mobilia")}}
+		<fieldset class="aa-quarto-proprios">
+			<legend>Seus móveis</legend>
+			<p class="aa-quarto-dica">Envie a imagem de um móvel ou objeto (de preferência PNG ou WebP com fundo transparente). Ela entra no mapa seguindo o mouse.</p>
+			<button type="button" data-action="enviarMovel"><i class="fa-solid fa-upload"></i> Enviar móvel do computador</button>
+			<input type="file" name="arquivoMovel" accept="image/*" hidden>
+			{{#if mobilia.proprios.length}}
+			<ul class="aa-quarto-grade aa-quarto-enviadas">
+				{{#each mobilia.proprios}}
+				<li data-action="colocarMovel" data-src="{{src}}" data-nome="{{nome}}" data-tooltip="{{nome}}"><img src="{{src}}" loading="lazy" alt=""><a class="aa-quarto-esquecer" data-action="esquecerImagem" data-destino="movel" data-src="{{src}}" data-tooltip="Tirar da lista"><i class="fa-solid fa-xmark"></i></a></li>
+				{{/each}}
+			</ul>
+			{{/if}}
+		</fieldset>
 		{{#if mobilia.vazio}}
 		<div class="aa-vazio">
 			<i class="fa-solid fa-couch"></i>
@@ -108,7 +121,7 @@
 		<h3 class="aa-quarto-subtitulo">Imagens já enviadas</h3>
 		<ul class="aa-quarto-grade aa-quarto-enviadas">
 			{{#each quadros.imagens}}
-			<li class="{{#if ativa}}ativa{{/if}}" data-action="escolherImagem" data-src="{{src}}"><img src="{{src}}" loading="lazy" alt=""><a class="aa-quarto-esquecer" data-action="esquecerImagem" data-src="{{src}}" data-tooltip="Tirar da lista"><i class="fa-solid fa-xmark"></i></a></li>
+			<li class="{{#if ativa}}ativa{{/if}}" data-action="escolherImagem" data-src="{{src}}"><img src="{{src}}" loading="lazy" alt=""><a class="aa-quarto-esquecer" data-action="esquecerImagem" data-destino="quadro" data-src="{{src}}" data-tooltip="Tirar da lista"><i class="fa-solid fa-xmark"></i></a></li>
 			{{/each}}
 		</ul>
 		{{/if}}

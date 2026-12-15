@@ -12,7 +12,8 @@ import { MODULO, ehAluno, opcao } from "./config.mjs";
 export const FLAG_QUARTO = "quarto";
 export const FLAG_DECOR = "decoracao";
 const EVENTO = `module.${MODULO}`;
-const PASTA_QUADROS = "assets/academia-arcana/quadros";
+/* Imagens enviadas pelos alunos: quadros e móveis próprios, uma pasta por aluno. */
+const PASTAS_ENVIO = { quadro: ["assets/academia-arcana/quadros", "imagens"], movel: ["assets/academia-arcana/moveis", "moveis"] };
 const TIPOS = new Set(["Tile", "AmbientLight"]);
 const EXTENSOES = /\.(webp|png|jpe?g|gif|svg|avif)$/i;
 
@@ -64,6 +65,11 @@ export async function vincularQuarto(cena, actor) {
 /* Imagens de quadro que o aluno já enviou, para reaproveitar. */
 export function imagensDoQuarto(cena) {
 	return cena?.getFlag(MODULO, FLAG_QUARTO)?.imagens ?? [];
+}
+
+/* Móveis que o aluno enviou do computador (imagens próprias, com fundo transparente de preferência). */
+export function moveisDoQuarto(cena) {
+	return cena?.getFlag(MODULO, FLAG_QUARTO)?.moveis ?? [];
 }
 
 /* ---------------------------------------------------------------- */
@@ -307,6 +313,11 @@ export function nomeDoArquivo(caminho) {
 	return nome.charAt(0).toUpperCase() + nome.slice(1);
 }
 
+/* Nome de uma imagem enviada pelo aluno, sem o carimbo de tempo do arquivo ("cadeira-mxpcfj6z.webp" -> "Cadeira"). */
+export function nomeEnviado(src) {
+	return nomeDoArquivo(src.replace(/-[a-z0-9]{6,10}(\.\w+)$/i, "$1"));
+}
+
 /*
  * Tamanho de uma imagem de mobília no mapa, em pixels da cena.
  * Nomes com "_1x2" (Miska's Maps) dizem os quadrados; os demais usam a resolução do criador
@@ -319,6 +330,11 @@ const PPI_POR_CRIADOR = [
 ];
 
 export function tamanhoNoMapa(src, largura, altura, grade) {
+	/* Móvel enviado pelo aluno: o lado maior entra com 1,5 quadrado. */
+	if (src.includes(`${PASTAS_ENVIO.movel[0]}/`)) {
+		const f = (grade * 1.5) / Math.max(largura, altura, 1);
+		return { largura: largura * f, altura: altura * f };
+	}
 	const m = src.split("/").pop().match(/[_-](\d{1,2})x(\d{1,2})(?=[_.-])/i);
 	if (m) {
 		const [qx, qy] = [Number(m[1]), Number(m[2])];
@@ -519,20 +535,23 @@ async function executar(acao, dados, usuario) {
 			const binario = Uint8Array.from(atob(texto.slice(tipoImagem[0].length)), (c) => c.charCodeAt(0));
 			const ext = tipoImagem[2] === "jpeg" ? "jpg" : tipoImagem[2];
 			const aluno = alunoDoQuarto(cena);
-			const pasta = `${PASTA_QUADROS}/${aluno?.id ?? cena.id}`;
+			const [raiz, chave] = PASTAS_ENVIO[dados.destino] ?? PASTAS_ENVIO.quadro;
+			const pasta = `${raiz}/${aluno?.id ?? cena.id}`;
 			await garantirPasta(pasta);
-			const nome = `${(dados.nome || "quadro").replace(/[^\w-]+/g, "-").slice(0, 40)}-${Date.now().toString(36)}.${ext}`;
+			const nome = `${(dados.nome || "imagem").replace(/[^\w-]+/g, "-").slice(0, 40)}-${Date.now().toString(36)}.${ext}`;
 			const arquivo = new File([binario], nome, { type: tipoImagem[1] });
 			const FP = foundry.applications.apps.FilePicker.implementation;
 			const resposta = await FP.upload("data", pasta, arquivo, {}, { notify: false });
 			const caminho = resposta?.path ?? `${pasta}/${nome}`;
-			const imagens = [caminho, ...imagensDoQuarto(cena).filter((i) => i !== caminho)].slice(0, 30);
-			await cena.setFlag(MODULO, FLAG_QUARTO, { ...cena.getFlag(MODULO, FLAG_QUARTO), imagens });
+			const flag = cena.getFlag(MODULO, FLAG_QUARTO) ?? {};
+			const lista = [caminho, ...(flag[chave] ?? []).filter((i) => i !== caminho)].slice(0, 60);
+			await cena.setFlag(MODULO, FLAG_QUARTO, { ...flag, [chave]: lista });
 			return caminho;
 		}
 		case "esquecerImagem": {
-			const imagens = imagensDoQuarto(cena).filter((i) => i !== dados.src);
-			await cena.setFlag(MODULO, FLAG_QUARTO, { ...cena.getFlag(MODULO, FLAG_QUARTO), imagens });
+			const chave = (PASTAS_ENVIO[dados.destino] ?? PASTAS_ENVIO.quadro)[1];
+			const flag = cena.getFlag(MODULO, FLAG_QUARTO) ?? {};
+			await cena.setFlag(MODULO, FLAG_QUARTO, { ...flag, [chave]: (flag[chave] ?? []).filter((i) => i !== dados.src) });
 			return true;
 		}
 		default:
@@ -541,7 +560,7 @@ async function executar(acao, dados, usuario) {
 }
 
 /* Imagem escolhida pelo aluno -> dataURL webp com no máximo `lado` px, pronta para enviar. */
-export async function reduzirImagem(arquivo, lado = 1024) {
+export async function reduzirImagem(arquivo, lado = 1024, { transparente = false } = {}) {
 	const url = URL.createObjectURL(arquivo);
 	try {
 		const img = new Image();
@@ -553,7 +572,8 @@ export async function reduzirImagem(arquivo, lado = 1024) {
 		c.height = Math.max(1, Math.round(img.naturalHeight * escala));
 		c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
 		let dataUrl = c.toDataURL("image/webp", 0.85);
-		if (!dataUrl.startsWith("data:image/webp")) dataUrl = c.toDataURL("image/jpeg", 0.85);
+		/* Sem webp no navegador: PNG mantém o fundo transparente dos móveis; JPEG basta para quadros. */
+		if (!dataUrl.startsWith("data:image/webp")) dataUrl = transparente ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.85);
 		return dataUrl;
 	} finally {
 		URL.revokeObjectURL(url);

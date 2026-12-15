@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.2
+
+- Dormitórios: os alunos também enviam **móveis próprios** do computador (aba Mobília, *Seus móveis*). A imagem é reduzida a 1024 px mantendo o fundo transparente, guardada em `assets/academia-arcana/moveis/<aluno>` e entra no mapa seguindo o mouse com 1,5 quadrado no lado maior. Os móveis enviados ficam na lista do quarto para usar de novo.
+- A aba Mobília funciona mesmo sem catálogo importado: o aluno pode decorar só com imagens próprias.
+
 ## 1.23.1
 
 - Dormitórios: os móveis entram no tamanho certo para cada criador (Tom Cartos e InnScribe a ~400 px por quadrado, Cassastereo a 300; nomes com tamanho, como “_1x2” do Miska's Maps, ocupam esses quadrados). A configuração *Pixels por quadrado* passa a valer só para os demais e começa em 300.
