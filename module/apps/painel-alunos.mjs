@@ -7,6 +7,8 @@ import { CalendarioApp } from "./calendario.mjs";
 import { CorreioApp } from "./correio.mjs";
 import { SecretariaApp } from "./secretaria.mjs";
 import { VidaAcademicaApp } from "./vida-academica.mjs";
+import { QuartoApp } from "./quarto.mjs";
+import { quartoDoAluno } from "../quarto.mjs";
 
 const FORA_DO_PAINEL = new Set(["formado", "desligado"]);
 
@@ -50,7 +52,8 @@ export class PainelAlunosApp extends PainelFlutuante {
 			detalhar: PainelAlunosApp.#detalhar,
 			secretaria: PainelAlunosApp.#secretaria,
 			calendario: PainelAlunosApp.#calendario,
-			correio: PainelAlunosApp.#correio
+			correio: PainelAlunosApp.#correio,
+			abrirQuarto: PainelAlunosApp.#abrirQuarto
 		}
 	};
 
@@ -85,6 +88,9 @@ export class PainelAlunosApp extends PainelFlutuante {
 				nome: actor.name,
 				img: actor.img,
 				gremio: GREMIOS[aluno.gremio] ?? null,
+				quarto: (gm || actor.isOwner) && (opcao("decoracaoJogadores") || gm)
+					? { tem: !!quartoDoAluno(actor), dica: quartoDoAluno(actor) ? `Decorar o quarto de ${actor.name}` : gm ? `Vincular um quarto a ${actor.name}` : "Ainda sem quarto" }
+					: null,
 				pericias: detalhado ? periciasTreinadas(actor) : [],
 				barras: [
 					barra("pv", "PV", recurso(actor.system?.attributes?.pv)),
@@ -138,6 +144,11 @@ export class PainelAlunosApp extends PainelFlutuante {
 	static async #detalhar() {
 		await salvarEstadoPainel(this.constructor.CHAVE, { detalhado: !this.detalhado });
 		this.render();
+	}
+
+	static #abrirQuarto(event, alvo) {
+		const actor = this.#ator(alvo);
+		if (actor) QuartoApp.abrirDoAluno(actor);
 	}
 
 	static #secretaria() {

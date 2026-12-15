@@ -1,0 +1,51 @@
+<div class="aa-janela aa-imp">
+	{{#unless sessao}}
+	<div class="aa-vazio">
+		<i class="fa-solid fa-plug-circle-xmark"></i>
+		<p>Ative o módulo <strong>Moulinette</strong> e conecte o Patreon nele para ver as imagens das suas assinaturas.</p>
+	</div>
+	{{else}}
+	{{#if erro}}<p class="aa-imp-erro"><i class="fa-solid fa-triangle-exclamation"></i> {{erro}}</p>{{/if}}
+	<p class="aa-imp-ajuda">
+		As imagens vão para <code>{{pasta}}</code> no servidor, separadas por criador, pack e categoria.
+		Criadores das suas assinaturas aparecem primeiro, marcados com <i class="fa-solid fa-star"></i>.
+		<a data-action="sugeridos"><i class="fa-solid fa-wand-magic-sparkles"></i> Marcar os packs de mobília sugeridos</a>
+	</p>
+	<div class="aa-imp-colunas">
+		<ul class="aa-imp-criadores">
+			{{#each criadores}}
+			<li class="{{#if ativo}}ativo{{/if}}" data-action="escolherCriador" data-criador="{{nome}}">
+				{{#if assinado}}<i class="fa-solid fa-star" data-tooltip="Sua assinatura"></i>{{/if}}
+				<span>{{nome}}</span><small>{{total}}</small>
+			</li>
+			{{/each}}
+		</ul>
+		<ul class="aa-imp-packs">
+			{{#each packs}}
+			<li class="{{#if marcado}}marcado{{/if}}" data-action="alternarPack" data-criador="{{criador}}" data-pack="{{id}}">
+				<i class="fa-regular {{#if marcado}}fa-square-check{{else}}fa-square{{/if}}"></i>
+				<span>{{nome}}</span><small>{{total}}</small>
+			</li>
+			{{else}}
+			<li class="aa-imp-dica">{{#if criador}}Nenhum pack de imagens.{{else}}Escolha um criador à esquerda.{{/if}}</li>
+			{{/each}}
+		</ul>
+	</div>
+	<footer class="aa-imp-rodape">
+		{{#if progresso}}
+		<div class="aa-imp-progresso"><span style="width: {{progresso.pct}}%"></span><em>{{progresso.texto}}</em></div>
+		{{else}}
+		<div class="aa-imp-escolha">
+			{{#if selecionados.length}}
+			<strong>{{selecionados.length}} pack(s)</strong>, até {{total}} imagem(ns):
+			{{#each selecionados}}<span class="aa-imp-etiqueta">{{nome}}</span>{{/each}}
+			{{else}}
+			Nenhum pack marcado.
+			{{/if}}
+		</div>
+		<label class="aa-imp-filtro"><input type="checkbox" name="soMobilia" {{#if soMobilia}}checked{{/if}}> Só mobília e decoração (pula tokens, pisos, telhados…)</label>
+		<button type="button" data-action="importar" {{#unless selecionados.length}}disabled{{/unless}}><i class="fa-solid fa-cloud-arrow-down"></i> Importar</button>
+		{{/if}}
+	</footer>
+	{{/unless}}
+</div>

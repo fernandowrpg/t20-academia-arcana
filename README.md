@@ -204,6 +204,19 @@ python tools/extrair-mapa.py "caminho/Manual do Arcano.pdf"
 
 A imagem vai para `assets/mapas/academia-arcana.webp` (1275×1650), o caminho que a cena usa. Se o módulo foi instalado pelo manifesto, copie o arquivo para essa pasta dentro de `Data/modules/t20-academia-arcana` ou troque o fundo da cena por um upload seu (fora da pasta do módulo, a imagem sobrevive às atualizações).
 
+### Dormitórios
+
+Cada aluno pode ter um quarto (uma cena) e decorá-lo com móveis, quadros e luzes do Foundry.
+
+1. **Vincular o quarto**: no painel de alunos, o mestre clica na cama ao lado do nome e escolhe a cena (o módulo sugere a que tem o nome do aluno). Também dá para vincular pelo menu da cena no diretório (*Vincular quarto a um aluno*). Os donos do aluno passam a ver a cena.
+2. **Mobília**: na primeira vez, o mestre abre o quarto e clica em **Importar do Moulinette**. A janela lista o que as suas assinaturas do Patreon conectadas ao Moulinette liberam (as assinaturas aparecem primeiro, com estrela), mais os packs gratuitos. *Marcar os packs de mobília sugeridos* escolhe Tom Cartos (Basics), Cassastereo (Core Overhaul) e InnScribe (Inns). As imagens vão para a pasta da mobília no servidor (`assets/decoracao`, configurável), separadas por categoria. Imagens postas à mão nessa pasta entram com **Atualizar catálogo**.
+3. **Decorar**: o aluno abre o quarto pela cama do painel, pelo botão **Decorar quarto** nos controles de token (dentro do quarto) ou pelo menu da cena. Clica numa peça e depois no mapa: a roda do mouse gira (Shift: de 1 em 1 grau), Ctrl + roda muda o tamanho, botão direito ou Esc cancela.
+4. **Quadros**: envie uma imagem do computador (é reduzida para 1024 px e guardada em `assets/academia-arcana/quadros`), cole um endereço ou, com permissão de navegar arquivos, escolha no servidor. Escolha a moldura (madeira, dourada, ferro ou arcana), o formato (retrato, paisagem ou quadrado) e pendure.
+5. **Iluminação**: escuridão do quarto, luz global e luzes prontas (vela, lampião, lareira, cristal arcano, fogo-fátuo, céu estrelado, luar, luz do dia). Cada luz tem cor, alcance, luz forte, intensidade da cor, efeito e velocidade, e pode ser movida, apagada ou removida.
+6. **No quarto**: lista das peças com mover, girar 90°, aumentar, diminuir, trazer para frente, mandar para trás e remover. Passar o mouse numa linha destaca a peça no mapa.
+
+Os jogadores não ganham permissão de criar tiles ou luzes: cada pedido vai ao mestre conectado, que confere se o quarto é do aluno daquele usuário e só mexe nas peças criadas pela decoração. A configuração **Alunos decoram o próprio quarto** desliga a decoração pelos jogadores. As imagens importadas e enviadas ficam no seu servidor; o módulo só traz as molduras, que são originais.
+
 ### API
 
 ```js
@@ -221,6 +234,8 @@ api.painelPlacar();
 api.painelTeste();
 api.testeEstendido(); // editor (mestre)
 api.desafio(dados); // cria ou atualiza (pelo título) o teste estendido, guarda e mostra a todos
+api.quarto(actorOuCena); // abre a decoração do quarto
+api.quartos.importar(); // importação do Moulinette (mestre)
 api.lerAluno(actor);
 ```
 

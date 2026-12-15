@@ -23,6 +23,9 @@ import * as dados from "./data/disciplinas.mjs";
 import * as logica from "./logica.mjs";
 import * as geracao from "./gerador.mjs";
 import { aplicarTema, registrarTema } from "./tema.mjs";
+import { QuartoApp, dialogoVincularCena } from "./apps/quarto.mjs";
+import { ImportarDecoracaoApp } from "./apps/importar-decoracao.mjs";
+import { alunoDoQuarto, atualizarCatalogo, ehQuarto, podeDecorar, quartoDoAluno, registrarSocketQuarto, vincularQuarto } from "./quarto.mjs";
 
 const atualizarPainelAlunos = foundry.utils.debounce(() => PainelAlunosApp.sincronizar(), 100);
 const atualizarPainelAmeacas = foundry.utils.debounce(() => PainelAmeacasApp.sincronizar(), 100);
@@ -65,6 +68,7 @@ Hooks.once("init", () => {
 		atualizarPainelAlunos();
 		atualizarPainelAmeacas();
 		if (game.ready) atualizarPlano();
+		QuartoApp.atualizarTodas();
 	});
 	game.modules.get(MODULO).api = {
 		abrir,
@@ -89,6 +93,12 @@ Hooks.once("init", () => {
 			return teste ?? null;
 		},
 		vault: { lerDoVault, exportarNota, macroDoTeste, desafioParaTeste, testeParaDesafio },
+		quarto: (alvo) => {
+			const actor = alvo instanceof Actor ? alvo : null;
+			const cena = actor ? quartoDoAluno(actor) : (alvo ?? canvas.scene);
+			return actor && !cena ? QuartoApp.abrirDoAluno(actor) : QuartoApp.abrir(cena);
+		},
+		quartos: { alunoDoQuarto, quartoDoAluno, vincularQuarto, atualizarCatalogo, importar: () => ImportarDecoracaoApp.abrir() },
 		transicao: (id) => mostrarTransicao(id),
 		transicaoParaTodos: (id) => mostrarTransicaoATodos(id),
 		irParaPlano: (id) => definirPlanoAtual(id),
@@ -108,6 +118,7 @@ Hooks.once("ready", () => {
 	}
 	registrarSocket();
 	registrarSocketTransicao();
+	registrarSocketQuarto();
 	registrarGuardas();
 	migrarRegistroAntigo().then(() => sincronizarPermissoes());
 	cartasPendentes = totalNaoLidas();
@@ -223,3 +234,67 @@ Hooks.on("renderActorDirectory", (app, html) => {
 	}
 	destino.append(botao);
 });
+
+/* ---------------------------------------------------------------- */
+/*  Dormitórios                                                     */
+/* ---------------------------------------------------------------- */
+
+for (const documento of ["Tile", "AmbientLight"]) {
+	for (const acao of ["create", "update", "delete"]) {
+		Hooks.on(`${acao}${documento}`, (doc) => doc.parent && QuartoApp.atualizar(doc.parent.id));
+	}
+}
+
+Hooks.on("updateScene", (cena, mudancas) => {
+	QuartoApp.atualizar(cena.id);
+	if (foundry.utils.hasProperty(mudancas, `flags.${MODULO}`)) atualizarPainelAlunos();
+});
+Hooks.on("canvasReady", () => QuartoApp.atualizarTodas());
+
+/* Menu da cena (diretório de cenas): vincular a um aluno e decorar. */
+function opcoesDaCena(app, opcoes) {
+	const cenaDe = (li) => {
+		const el = li instanceof HTMLElement ? li : li?.[0];
+		return game.scenes.get(el?.dataset.entryId ?? el?.dataset.documentId ?? el?.dataset.sceneId);
+	};
+	opcoes.push(
+		{
+			name: "Vincular quarto a um aluno",
+			icon: '<i class="fa-solid fa-bed"></i>',
+			condition: () => game.user.isGM,
+			callback: (li) => {
+				const cena = cenaDe(li);
+				if (cena) dialogoVincularCena(cena);
+			}
+		},
+		{
+			name: "Decorar quarto",
+			icon: '<i class="fa-solid fa-couch"></i>',
+			condition: (li) => {
+				const cena = cenaDe(li);
+				return ehQuarto(cena) && podeDecorar(cena);
+			},
+			callback: (li) => QuartoApp.abrir(cenaDe(li))
+		}
+	);
+}
+Hooks.on("getSceneContextOptions", opcoesDaCena);
+Hooks.on("getSceneDirectoryEntryContext", opcoesDaCena);
+Hooks.on("getSceneNavigationContext", opcoesDaCena);
+
+/* Botão "Decorar quarto" nos controles de token quando a cena atual é um quarto que o usuário pode decorar. */
+Hooks.on("getSceneControlButtons", (controles) => {
+	const cena = canvas?.scene;
+	if (!ehQuarto(cena) || !podeDecorar(cena)) return;
+	const tokens = controles.tokens ?? controles.token;
+	if (!tokens?.tools) return;
+	tokens.tools.academiaQuarto = {
+		name: "academiaQuarto",
+		title: "Decorar quarto",
+		icon: "fa-solid fa-couch",
+		order: Object.keys(tokens.tools).length + 1,
+		button: true,
+		onChange: () => QuartoApp.abrir(canvas.scene)
+	};
+});
+Hooks.on("canvasReady", () => ui.controls?.render?.());

@@ -21,6 +21,7 @@
 			<div class="aa-painel-corpo">
 				<div class="aa-painel-linha">
 					<a class="aa-painel-nome" data-action="abrirVida" data-tooltip="Abrir a Vida Acadêmica">{{nome}}</a>
+					{{#if quarto}}<a class="aa-painel-quarto {{#unless quarto.tem}}sem{{/unless}}" data-action="abrirQuarto" data-tooltip="{{quarto.dica}}"><i class="fa-solid fa-bed"></i></a>{{/if}}
 					<a class="aa-painel-matricula {{#if matricula.aberta}}aberta{{/if}}" data-action="abrirMatricula" data-tooltip="{{matricula.dica}}"><i class="fa-solid fa-file-signature"></i> Matrícula</a>
 				</div>
 				{{#each barras}}

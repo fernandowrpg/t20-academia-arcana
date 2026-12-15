@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.23.0
+
+- **Dormitórios**: cada aluno pode ter um quarto (cena) vinculado e decorá-lo. O mestre vincula pela cama no painel de alunos ou pelo menu da cena (*Vincular quarto a um aluno*).
+- **Decorar quarto**: janela com mobília (catálogo por categoria e busca), quadros, iluminação e a lista das peças do quarto. Abre pela cama do painel, pelo botão nos controles de token dentro do quarto ou pelo menu da cena. As peças são posicionadas com o mouse no mapa, girando com a roda e mudando de tamanho com Ctrl + roda.
+- **Quadros nas paredes**: imagem enviada do computador, colada por endereço ou escolhida no servidor, com moldura de madeira, dourada, ferro ou arcana em retrato, paisagem ou quadrado.
+- **Iluminação do Foundry**: escuridão do quarto, luz global e luzes prontas (vela, lampião, lareira, cristal arcano, fogo-fátuo, céu estrelado, luar, luz do dia), cada uma com cor, alcance, intensidade e efeito ajustáveis.
+- **Importar do Moulinette** (mestre): baixa para o servidor as imagens dos packs que as suas assinaturas do Patreon liberam no Moulinette (e dos gratuitos), separadas por categoria de mobília.
+- Os jogadores decoram sem permissão extra: os pedidos passam pelo mestre conectado, que só aceita mudanças nas peças da decoração do quarto do próprio aluno. Novas configurações: *Alunos decoram o próprio quarto*, *Pasta da mobília* e *Pixels por quadrado da mobília*.
+
 ## 1.22.0
 
 - **Perigo complexo** no teste estendido: o tipo *Perigo complexo* troca as caixas de sucesso e falha por um contador de rodadas, trilhas com meta (a primeira a completar é anunciada no chat) e marcadores livres. O cartão do chat mostra a rodada, as trilhas e os marcadores.

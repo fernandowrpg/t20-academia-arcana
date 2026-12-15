@@ -243,6 +243,37 @@ export function registrarConfiguracoes(CatalogoApp) {
 		default: {}
 	});
 
+	/* Dormitórios: decoração dos quartos (veja quarto.mjs). */
+	game.settings.register(MODULO, "decoracaoJogadores", {
+		name: "ACADEMIA.Config.decoracaoJogadores.Nome",
+		hint: "ACADEMIA.Config.decoracaoJogadores.Dica",
+		scope: "world",
+		config: true,
+		type: Boolean,
+		default: true,
+		onChange: notificar
+	});
+
+	game.settings.register(MODULO, "pastaDecoracao", {
+		name: "ACADEMIA.Config.pastaDecoracao.Nome",
+		hint: "ACADEMIA.Config.pastaDecoracao.Dica",
+		scope: "world",
+		config: true,
+		type: String,
+		default: "assets/decoracao",
+		onChange: notificar
+	});
+
+	numero("pxPorQuadrado", 200, 20, 1000);
+
+	game.settings.register(MODULO, "decoracao", {
+		scope: "world",
+		config: false,
+		type: Object,
+		default: { itens: [], atualizado: 0 },
+		onChange: notificar
+	});
+
 	game.settings.register(MODULO, "catalogo", {
 		scope: "world",
 		config: false,

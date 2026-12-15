@@ -62,6 +62,18 @@
 				"Nome": "Jogadores veem o painel do plano",
 				"Dica": "Mostra aos jogadores o painel do plano (regras e anotações da mesa, nunca as notas do mestre), as anotações da Academia e o tema do plano. Desmarcado, só o mestre vê."
 			},
+			"decoracaoJogadores": {
+				"Nome": "Alunos decoram o próprio quarto",
+				"Dica": "O dono do aluno pode pôr móveis, quadros e luzes no quarto vinculado a ele (pelo botão da cama no painel de alunos ou nos controles de token, dentro do quarto). Os pedidos passam pelo mestre conectado, que só aceita mudanças nas peças da decoração."
+			},
+			"pastaDecoracao": {
+				"Nome": "Pasta da mobília",
+				"Dica": "Pasta do servidor (em Data) com as imagens de móveis e objetos que aparecem no catálogo da decoração. A importação do Moulinette grava aqui. Depois de mudar ou acrescentar imagens à mão, use “Atualizar catálogo” na janela do quarto."
+			},
+			"pxPorQuadrado": {
+				"Nome": "Pixels por quadrado da mobília",
+				"Dica": "Resolução das imagens de mobília: quantos pixels da imagem cabem num quadrado do mapa. A maioria dos packs usa 200; aumente se os móveis entrarem grandes demais."
+			},
 			"transicaoPlano": {
 				"Nome": "Transição ao trocar de plano",
 				"Dica": "Quando o mestre leva a turma a outro plano (ou de volta à Academia), um cartão com o nome, o deus e a regra planar aparece no centro da tela de quem vê o painel do plano. O mestre também pode mostrá-lo a qualquer momento pelo painel do plano."

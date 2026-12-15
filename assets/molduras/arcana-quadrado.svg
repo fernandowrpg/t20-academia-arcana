@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 300 300">
+<defs>
+	<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+		<stop offset="0" stop-color="#6c42a8"/><stop offset="0.45" stop-color="#4b2a7a"/><stop offset="1" stop-color="#1e0f38"/>
+	</linearGradient>
+	<linearGradient id="h" x1="0" y1="1" x2="1" y2="0">
+		<stop offset="0" stop-color="#120822" stop-opacity="0.55"/><stop offset="0.5" stop-color="#120822" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0.18"/>
+	</linearGradient>
+	<filter id="brilho" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.6" result="d"/><feMerge><feMergeNode in="d"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M0,0H300V300H0Z M30,30V270H270V30Z" fill="url(#g)" fill-rule="evenodd"/>
+<path d="M0,0H300V300H0Z M30,30V270H270V30Z" fill="url(#h)" fill-rule="evenodd"/>
+<rect x="15" y="15" width="270" height="270" fill="none" stroke="#8fe3ff" stroke-opacity="0.55" stroke-width="2.1"/>
+<path d="M0,0L30,30M300,0L270,30M0,300L30,270M300,300L270,270" stroke="#0a0414" stroke-opacity="0.6" stroke-width="1.5"/>
+<rect x="1.2" y="1.2" width="297.6" height="297.6" fill="none" stroke="#0a0414" stroke-width="2.4"/>
+<rect x="30" y="30" width="240" height="240" fill="none" stroke="#0a0414" stroke-width="3.6"/>
+<path d="M15,3.6L22.98,15L15,26.4L7.02,15Z" fill="#8fe3ff" fill-opacity="0.9" filter="url(#brilho)"/>
+<path d="M285,3.6L292.98,15L285,26.4L277.02,15Z" fill="#8fe3ff" fill-opacity="0.9" filter="url(#brilho)"/>
+<path d="M15,273.6L22.98,285L15,296.4L7.02,285Z" fill="#8fe3ff" fill-opacity="0.9" filter="url(#brilho)"/>
+<path d="M285,273.6L292.98,285L285,296.4L277.02,285Z" fill="#8fe3ff" fill-opacity="0.9" filter="url(#brilho)"/>
+<circle cx="150" cy="15" r="6.6" fill="none" stroke="#8fe3ff" stroke-width="2.1" filter="url(#brilho)"/>
+<circle cx="150" cy="15" r="2.1" fill="#8fe3ff"/>
+<circle cx="150" cy="285" r="6.6" fill="none" stroke="#8fe3ff" stroke-width="2.1" filter="url(#brilho)"/>
+<circle cx="150" cy="285" r="2.1" fill="#8fe3ff"/>
+<circle cx="15" cy="150" r="6.6" fill="none" stroke="#8fe3ff" stroke-width="2.1" filter="url(#brilho)"/>
+<circle cx="15" cy="150" r="2.1" fill="#8fe3ff"/>
+<circle cx="285" cy="150" r="6.6" fill="none" stroke="#8fe3ff" stroke-width="2.1" filter="url(#brilho)"/>
+<circle cx="285" cy="150" r="2.1" fill="#8fe3ff"/>
+</svg>

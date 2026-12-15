@@ -1,0 +1,181 @@
+<div class="aa-janela">
+	<header class="aa-quarto-topo">
+		{{#if aluno}}<img class="aa-quarto-retrato" src="{{aluno.img}}" alt="">{{else}}<span class="aa-quarto-retrato sem"><i class="fa-solid fa-bed"></i></span>{{/if}}
+		<div class="aa-quarto-id">
+			<strong>{{cena.nome}}</strong>
+			{{#if gm}}
+			<label class="aa-quarto-dono">
+				<i class="fa-solid fa-link"></i>
+				<select name="aluno" data-tooltip="Aluno dono deste quarto">
+					<option value="">— Sem aluno —</option>
+					{{#each alunos}}<option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>{{/each}}
+				</select>
+			</label>
+			{{else}}
+			<span>{{#if aluno}}Quarto de {{aluno.nome}}{{/if}}</span>
+			{{/if}}
+		</div>
+		{{#unless naCena}}
+		<button type="button" data-action="irParaQuarto" data-tooltip="Abre o quarto no mapa para posicionar as peças"><i class="fa-solid fa-door-open"></i> Ir para o quarto</button>
+		{{/unless}}
+	</header>
+	{{#if gm}}{{#unless jogadoresPodem}}<p class="aa-quarto-aviso"><i class="fa-solid fa-lock"></i> A decoração pelos jogadores está desligada nas configurações do módulo.</p>{{/unless}}{{/if}}
+
+	<nav class="aa-abas">
+		{{#each abas}}
+		<a class="aa-aba {{#if ativa}}ativa{{/if}}" data-action="trocarAba" data-aba="{{id}}"><i class="{{icone}}"></i> {{rotulo}}</a>
+		{{/each}}
+	</nav>
+
+	<section class="aa-quarto-rolagem">
+		{{#if (eq aba "mobilia")}}
+		{{#if mobilia.vazio}}
+		<div class="aa-vazio">
+			<i class="fa-solid fa-couch"></i>
+			<p>O catálogo de mobília está vazio.</p>
+			{{#if gm}}
+			<p>Importe imagens das suas assinaturas no Moulinette, ou ponha imagens na pasta da decoração e atualize o catálogo.</p>
+			<div class="aa-quarto-gm">
+				<button type="button" data-action="importar"><i class="fa-solid fa-cloud-arrow-down"></i> Importar do Moulinette</button>
+				<button type="button" data-action="atualizarCatalogo"><i class="fa-solid fa-rotate"></i> Atualizar catálogo</button>
+			</div>
+			{{else}}
+			<p>Peça ao mestre para importar a mobília.</p>
+			{{/if}}
+		</div>
+		{{else}}
+		<div class="aa-quarto-filtros">
+			<input type="search" name="busca" value="{{mobilia.busca}}" placeholder="Buscar ({{mobilia.total}} peças)…">
+			<label class="aa-quarto-escala" data-tooltip="Tamanho com que o móvel entra no mapa"><i class="fa-solid fa-up-right-and-down-left-from-center"></i><input type="range" name="escala" min="40" max="250" step="10" value="{{mobilia.escalaPct}}"><output>{{mobilia.escalaPct}}%</output></label>
+		</div>
+		<div class="aa-quarto-categorias">
+			{{#each mobilia.categorias}}
+			<a class="aa-quarto-cat {{#if ativa}}ativa{{/if}}" data-action="categoria" data-categoria="{{id}}"><i class="{{icone}}"></i> {{rotulo}} <small>{{total}}</small></a>
+			{{/each}}
+		</div>
+		<p class="aa-quarto-dica"><i class="fa-solid fa-hand-pointer"></i> Clique numa peça e depois no mapa. Roda do mouse gira, Ctrl + roda muda o tamanho.</p>
+		<ul class="aa-quarto-grade">
+			{{#each mobilia.itens}}
+			<li data-action="colocarMovel" data-src="{{src}}" data-nome="{{nome}}" data-tooltip="{{nome}}"><img src="{{src}}" loading="lazy" alt=""></li>
+			{{else}}
+			<li class="aa-quarto-nada">Nada encontrado.</li>
+			{{/each}}
+		</ul>
+		{{#if mobilia.mais}}<p class="aa-quarto-dica">Mais {{mobilia.mais}} peça(s): refine a busca ou escolha uma categoria.</p>{{/if}}
+		{{#if gm}}
+		<div class="aa-quarto-gm">
+			<button type="button" data-action="importar"><i class="fa-solid fa-cloud-arrow-down"></i> Importar do Moulinette</button>
+			<button type="button" data-action="atualizarCatalogo"><i class="fa-solid fa-rotate"></i> Atualizar catálogo</button>
+		</div>
+		{{/if}}
+		{{/if}}
+		{{/if}}
+
+		{{#if (eq aba "quadros")}}
+		<div class="aa-quarto-quadro">
+			<div class="aa-quarto-previa aa-formato-{{quadros.formato}}">
+				{{#if quadros.imagem}}<img class="aa-quarto-pintura" src="{{quadros.imagem}}" alt="">{{else}}<span class="aa-quarto-pintura vazia"><i class="fa-solid fa-image"></i></span>{{/if}}
+				<img class="aa-quarto-moldura" src="{{quadros.previa}}" alt="">
+			</div>
+			<div class="aa-quarto-quadro-opcoes">
+				<fieldset>
+					<legend>Imagem</legend>
+					<div class="aa-quarto-botoes">
+						<button type="button" data-action="enviarImagem"><i class="fa-solid fa-upload"></i> Enviar do computador</button>
+						{{#if quadros.podeProcurar}}<button type="button" data-action="imagemDoServidor"><i class="fa-solid fa-folder-open"></i> Do servidor</button>{{/if}}
+					</div>
+					<input type="file" name="arquivoImagem" accept="image/*" hidden>
+					<input type="url" name="urlImagem" value="{{quadros.imagem}}" placeholder="…ou cole o endereço de uma imagem">
+				</fieldset>
+				<fieldset>
+					<legend>Moldura</legend>
+					<div class="aa-quarto-molduras">
+						{{#each quadros.molduras}}
+						<a class="{{#if ativa}}ativa{{/if}}" data-action="moldura" data-moldura="{{id}}" data-tooltip="{{rotulo}}"><img src="{{src}}" alt="{{rotulo}}"></a>
+						{{/each}}
+					</div>
+					<div class="aa-quarto-formatos">
+						{{#each quadros.formatos}}
+						<a class="{{#if ativa}}ativa{{/if}}" data-action="formato" data-formato="{{id}}">{{rotulo}}</a>
+						{{/each}}
+					</div>
+					<label class="aa-quarto-escala"><span>Tamanho</span><input type="range" name="tamanhoQuadro" min="40" max="300" step="10" value="{{quadros.tamanhoPct}}"><output>{{quadros.tamanhoPct}}%</output></label>
+				</fieldset>
+				<button type="button" class="aa-quarto-principal" data-action="pendurar" {{#unless quadros.imagem}}disabled{{/unless}}><i class="fa-solid fa-hammer"></i> Pendurar na parede</button>
+			</div>
+		</div>
+		{{#if quadros.imagens.length}}
+		<h3 class="aa-quarto-subtitulo">Imagens já enviadas</h3>
+		<ul class="aa-quarto-grade aa-quarto-enviadas">
+			{{#each quadros.imagens}}
+			<li class="{{#if ativa}}ativa{{/if}}" data-action="escolherImagem" data-src="{{src}}"><img src="{{src}}" loading="lazy" alt=""><a class="aa-quarto-esquecer" data-action="esquecerImagem" data-src="{{src}}" data-tooltip="Tirar da lista"><i class="fa-solid fa-xmark"></i></a></li>
+			{{/each}}
+		</ul>
+		{{/if}}
+		{{/if}}
+
+		{{#if (eq aba "luz")}}
+		<fieldset class="aa-quarto-ambiente">
+			<legend>Ambiente</legend>
+			<label class="aa-quarto-escala"><span><i class="fa-solid fa-moon"></i> Escuridão</span><input type="range" name="escuridao" min="0" max="100" step="5" value="{{luz.escuridaoPct}}"><output>{{luz.escuridaoPct}}%</output></label>
+			<label class="aa-quarto-check"><input type="checkbox" name="luzGlobal" {{#if luz.luzGlobal}}checked{{/if}}> Luz global (ilumina o quarto todo)</label>
+		</fieldset>
+		<fieldset>
+			<legend>Acrescentar luz</legend>
+			<div class="aa-quarto-presets">
+				{{#each luz.presets}}
+				<a data-action="colocarLuz" data-preset="{{id}}" style="--aa-luz: {{cor}}"><i class="{{icone}}"></i> {{rotulo}}</a>
+				{{/each}}
+			</div>
+		</fieldset>
+		<ul class="aa-quarto-luzes">
+			{{#each luz.luzes}}
+			<li data-luz="{{id}}" class="{{#if oculta}}apagada{{/if}}">
+				<div class="aa-quarto-luz-topo">
+					<input type="color" data-luz-campo="cor" value="{{cor}}">
+					<strong>{{nome}}</strong>
+					<span class="aa-quarto-acoes">
+						<a data-action="alternarLuz" data-tooltip="{{#if oculta}}Acender{{else}}Apagar (sem remover){{/if}}"><i class="fa-solid {{#if oculta}}fa-toggle-off{{else}}fa-toggle-on{{/if}}"></i></a>
+						<a data-action="moverLuz" data-tooltip="Mover"><i class="fa-solid fa-arrows-up-down-left-right"></i></a>
+						<a data-action="apagarLuz" data-tooltip="Remover"><i class="fa-solid fa-trash"></i></a>
+					</span>
+				</div>
+				<div class="aa-quarto-luz-campos">
+					<label><span>Alcance</span><input type="range" data-luz-campo="raio" min="0.5" max="12" step="0.25" value="{{raio}}"><output>{{raio}} q</output></label>
+					<label><span>Luz forte</span><input type="range" data-luz-campo="brilho" min="0" max="100" step="5" value="{{brilhoPct}}"><output>{{brilhoPct}}%</output></label>
+					<label><span>Cor intensa</span><input type="range" data-luz-campo="intensidade" min="0" max="100" step="5" value="{{intensidadePct}}"><output>{{intensidadePct}}%</output></label>
+					<label><span>Efeito</span><select data-luz-campo="animacao">{{#each animacoes}}<option value="{{v}}" {{#if sel}}selected{{/if}}>{{r}}</option>{{/each}}</select></label>
+					<label><span>Velocidade</span><input type="range" data-luz-campo="velocidade" min="1" max="10" step="1" value="{{velocidade}}"></label>
+				</div>
+			</li>
+			{{else}}
+			<li class="aa-quarto-nada">Nenhuma luz colocada ainda.</li>
+			{{/each}}
+		</ul>
+		{{/if}}
+
+		{{#if (eq aba "quarto")}}
+		<ul class="aa-quarto-pecas">
+			{{#each pecas}}
+			<li data-grupo="{{grupo}}">
+				<span class="aa-quarto-mini">{{#if moldura}}<img src="{{img}}" class="pintura" alt=""><img src="{{moldura}}" class="moldura" alt="">{{else}}<img src="{{img}}" alt="">{{/if}}</span>
+				<span class="aa-quarto-peca-nome"><strong>{{nome}}</strong><small>{{detalhe}}</small></span>
+				<span class="aa-quarto-acoes">
+					<a data-action="moverPeca" data-tooltip="Mover"><i class="fa-solid fa-arrows-up-down-left-right"></i></a>
+					<a data-action="girarPeca" data-graus="-90" data-tooltip="Girar 90° à esquerda"><i class="fa-solid fa-rotate-left"></i></a>
+					<a data-action="girarPeca" data-graus="90" data-tooltip="Girar 90° à direita"><i class="fa-solid fa-rotate-right"></i></a>
+					<a data-action="tamanhoPeca" data-fator="0.9" data-tooltip="Diminuir"><i class="fa-solid fa-magnifying-glass-minus"></i></a>
+					<a data-action="tamanhoPeca" data-fator="1.1" data-tooltip="Aumentar"><i class="fa-solid fa-magnifying-glass-plus"></i></a>
+					<a data-action="camadaPeca" data-sentido="frente" data-tooltip="Trazer para a frente"><i class="fa-solid fa-arrow-up"></i></a>
+					<a data-action="camadaPeca" data-sentido="tras" data-tooltip="Mandar para trás"><i class="fa-solid fa-arrow-down"></i></a>
+					<a data-action="apagarPeca" data-tooltip="Remover"><i class="fa-solid fa-trash"></i></a>
+				</span>
+			</li>
+			{{else}}
+			<li class="aa-quarto-nada">Nenhum móvel ou quadro ainda. Comece pela aba Mobília.</li>
+			{{/each}}
+		</ul>
+		{{#if luz.luzes.length}}<p class="aa-quarto-dica"><i class="fa-solid fa-lightbulb"></i> {{luz.luzes.length}} luz(es): veja a aba Iluminação.</p>{{/if}}
+		{{/if}}
+	</section>
+</div>
