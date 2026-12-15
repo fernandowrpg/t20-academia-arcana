@@ -4,6 +4,7 @@ import {
 	FORMATOS,
 	LUZES,
 	MOLDURAS,
+	EditorNoMapa,
 	Posicionador,
 	alunoDoQuarto,
 	atualizacoesDaPeca,
@@ -108,7 +109,9 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 			girarPeca: QuartoApp.#girarPeca,
 			tamanhoPeca: QuartoApp.#tamanhoPeca,
 			camadaPeca: QuartoApp.#camadaPeca,
-			apagarPeca: QuartoApp.#apagarPeca
+			apagarPeca: QuartoApp.#apagarPeca,
+			selecionarPeca: QuartoApp.#selecionarPeca,
+			alternarAjuste: QuartoApp.#alternarAjuste
 		}
 	};
 
@@ -150,6 +153,16 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		this.escala = 1;
 		this.quadro = { imagem: "", moldura: "madeira", formato: "retrato", tamanho: 1 };
 		this.renderizarDepois = foundry.utils.debounce(() => this.rendered && this.render(), 120);
+		/* Ajustar no mapa: ligado enquanto a janela está aberta, até o usuário desligar. */
+		this.ajustar = true;
+		this.editor = new EditorNoMapa({
+			cena: this.cena,
+			aoAlterar: (peca, geo) => this.#atualizarPeca(peca, geo),
+			aoRemover: (peca) => this.#pedir("remover", { tipo: "Tile", ids: peca.tiles.map((t) => t.id) }),
+			aoSelecionar: (grupo) => {
+				for (const li of this.element?.querySelectorAll("[data-grupo]") ?? []) li.classList.toggle("selecionada", li.dataset.grupo === grupo);
+			}
+		});
 	}
 
 	get title() {
@@ -196,6 +209,7 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 				{ id: "quarto", rotulo: `Peças (${pecas.length + luzesDoQuarto(cena).length})`, icone: "fa-solid fa-list" }
 			].map((a) => ({ ...a, ativa: a.id === this.aba })),
 			aba: this.aba,
+			ajustar: this.ajustar,
 			mobilia: {
 				proprios: moveisDoQuarto(cena).map((src) => ({ src, nome: nomeEnviado(src) })),
 				vazio: catalogo.length === 0,
@@ -235,6 +249,10 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 	_onRender(contexto, opcoes) {
 		super._onRender?.(contexto, opcoes);
 		const html = this.element;
+		if (this.ajustar) this.editor.ativar();
+		else this.editor.desativar();
+		this.editor.redesenhar();
+		if (this.editor.grupo) html.querySelector(`[data-grupo="${this.editor.grupo}"]`)?.classList.add("selecionada");
 		const busca = html.querySelector("input[name=busca]");
 		if (busca) {
 			const aplicar = foundry.utils.debounce(() => {
@@ -283,6 +301,7 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
 	_onClose(opcoes) {
 		super._onClose?.(opcoes);
+		this.editor.desativar();
 		this.#realcar();
 		Posicionador.cancelar();
 	}
@@ -602,6 +621,20 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		const base = frente ? Math.max(...sorts) + 2 : Math.min(...sorts) - 2 * peca.tiles.length;
 		const ordem = [...peca.tiles].sort((a, b) => a.sort - b.sort);
 		await this.#pedir("atualizar", { tipo: "Tile", mudancas: ordem.map((t, i) => ({ _id: t.id, sort: base + i })) });
+	}
+
+	static #selecionarPeca(event, alvo) {
+		if (!this.ajustar) {
+			this.ajustar = true;
+			this.editor.ativar();
+		}
+		if (!this.#garantirCena()) return;
+		this.editor.selecionar(alvo.closest("[data-grupo]")?.dataset.grupo);
+	}
+
+	static #alternarAjuste() {
+		this.ajustar = !this.ajustar;
+		this.render();
 	}
 
 	static async #apagarPeca(event, alvo) {

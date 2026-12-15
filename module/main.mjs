@@ -25,7 +25,7 @@ import * as geracao from "./gerador.mjs";
 import { aplicarTema, registrarTema } from "./tema.mjs";
 import { QuartoApp, dialogoVincularCena } from "./apps/quarto.mjs";
 import { ImportarDecoracaoApp } from "./apps/importar-decoracao.mjs";
-import { Posicionador, alunoDoQuarto, atualizarCatalogo, ehQuarto, podeDecorar, quartoDoAluno, registrarSocketQuarto, vincularQuarto } from "./quarto.mjs";
+import { EditorNoMapa, Posicionador, alunoDoQuarto, atualizarCatalogo, ehQuarto, podeDecorar, quartoDoAluno, registrarSocketQuarto, vincularQuarto } from "./quarto.mjs";
 
 const atualizarPainelAlunos = foundry.utils.debounce(() => PainelAlunosApp.sincronizar(), 100);
 const atualizarPainelAmeacas = foundry.utils.debounce(() => PainelAmeacasApp.sincronizar(), 100);
@@ -62,9 +62,11 @@ Hooks.once("init", () => {
 		editable: [{ key: "Escape" }],
 		precedence: CONST.KEYBINDING_PRECEDENCE.PRIORITY,
 		onDown: () => {
-			if (!Posicionador.atual) return false;
-			Posicionador.cancelar();
-			return true;
+			if (Posicionador.atual) {
+				Posicionador.cancelar();
+				return true;
+			}
+			return !!EditorNoMapa.atual?.soltarSelecao();
 		}
 	});
 	registrarTema();

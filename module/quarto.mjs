@@ -770,3 +770,322 @@ export class Posicionador {
 		this.resolver(resultado);
 	}
 }
+
+/* ---------------------------------------------------------------- */
+/*  Ajustar no mapa (arrastar, redimensionar e girar)               */
+/* ---------------------------------------------------------------- */
+
+/* Camadas da prévia de uma peça, de baixo para cima, com o retângulo de cada uma dado o tamanho externo. */
+export function camadasDaPeca(peca) {
+	if (peca.tipo === "movel") return [{ src: peca.principal.texture.src, rect: (l, a) => ({ largura: l, altura: a }) }];
+	return [
+		{ src: peca.imagem?.texture.src, rect: (l, a) => ({ largura: l - 2 * Math.min(l, a) * 0.085, altura: a - 2 * Math.min(l, a) * 0.085 }), cobrir: true },
+		{ src: peca.moldura?.texture.src, rect: (l, a) => ({ largura: l, altura: a }) }
+	].filter((c) => c.src);
+}
+
+const girarPonto = (x, y, graus) => {
+	const r = Math.toRadians(graus);
+	const [c, s] = [Math.cos(r), Math.sin(r)];
+	return { x: x * c - y * s, y: x * s + y * c };
+};
+
+/*
+ * Enquanto a janela do quarto está aberta (e o modo ligado), clicar numa peça da decoração no mapa a seleciona:
+ * arrastar o corpo move, as alças dos cantos redimensionam (mantendo a proporção; Shift deixa livre),
+ * a alça redonda gira (Shift: de 15 em 15°). Delete remove a peça; Esc tira a seleção.
+ * Cliques fora das peças passam direto para o Foundry (tokens, réguas etc.).
+ */
+export class EditorNoMapa {
+	static atual = null;
+
+	constructor({ cena, aoAlterar, aoRemover, aoSelecionar }) {
+		this.cena = cena;
+		this.aoAlterar = aoAlterar;
+		this.aoRemover = aoRemover;
+		this.aoSelecionar = aoSelecionar;
+		this.grupo = null;
+		this.operacao = null;
+		this.ativo = false;
+	}
+
+	get noQuarto() {
+		return canvas.ready && canvas.scene?.id === this.cena.id;
+	}
+
+	ativar() {
+		if (this.ativo) return;
+		EditorNoMapa.atual?.desativar();
+		EditorNoMapa.atual = this;
+		this.ativo = true;
+		this.aoApertar = (e) => this.#apertar(e);
+		this.aoMover = (e) => this.#mover(e);
+		this.aoSoltar = (e) => this.#soltar(e);
+		this.aoTeclar = (e) => this.#teclar(e);
+		this.aoPanorama = () => this.redesenhar();
+		window.addEventListener("pointerdown", this.aoApertar, true);
+		window.addEventListener("pointermove", this.aoMover, true);
+		window.addEventListener("pointerup", this.aoSoltar, true);
+		window.addEventListener("keydown", this.aoTeclar, true);
+		this.ganchoPan = Hooks.on("canvasPan", this.aoPanorama);
+		this.redesenhar();
+	}
+
+	desativar() {
+		if (!this.ativo) return;
+		this.ativo = false;
+		if (EditorNoMapa.atual === this) EditorNoMapa.atual = null;
+		window.removeEventListener("pointerdown", this.aoApertar, true);
+		window.removeEventListener("pointermove", this.aoMover, true);
+		window.removeEventListener("pointerup", this.aoSoltar, true);
+		window.removeEventListener("keydown", this.aoTeclar, true);
+		Hooks.off("canvasPan", this.ganchoPan);
+		this.#cancelarOperacao();
+		this.grupo = null;
+		this.#limpar();
+		const board = document.getElementById("board");
+		if (board) board.style.cursor = "";
+	}
+
+	selecionar(grupo) {
+		this.grupo = grupo || null;
+		this.redesenhar();
+		this.aoSelecionar?.(this.grupo);
+	}
+
+	peca() {
+		return this.grupo ? (pecasDoQuarto(this.cena).find((p) => p.grupo === this.grupo) ?? null) : null;
+	}
+
+	/* ------------------------------------------------------------ */
+
+	#limpar() {
+		if (this.contorno && !this.contorno.destroyed) this.contorno.destroy({ children: true });
+		this.contorno = null;
+	}
+
+	#escala() {
+		return canvas.stage?.scale?.x || 1;
+	}
+
+	/* Contorno e alças da peça selecionada (ou da prévia durante a operação). */
+	redesenhar(geo = null) {
+		this.#limpar();
+		if (!this.ativo || !this.noQuarto) return;
+		const peca = this.peca();
+		if (!peca) {
+			this.grupo = null;
+			return;
+		}
+		geo ??= geometriaDaPeca(peca);
+		const PIXI = globalThis.PIXI;
+		const k = 1 / this.#escala();
+		const g = new PIXI.Graphics();
+		const [l, a] = [geo.largura / 2, geo.altura / 2];
+		g.lineStyle(2 * k, 0xc9a227, 1).drawRect(-l, -a, geo.largura, geo.altura);
+		const alca = 7 * k;
+		g.lineStyle(1.5 * k, 0x1d1230, 1);
+		for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) g.beginFill(0xffffff, 1).drawRect(sx * l - alca, sy * a - alca, alca * 2, alca * 2).endFill();
+		const haste = 28 * k;
+		g.lineStyle(2 * k, 0xc9a227, 1).moveTo(0, -a).lineTo(0, -a - haste);
+		g.lineStyle(1.5 * k, 0x1d1230, 1).beginFill(0xc9a227, 1).drawCircle(0, -a - haste, alca * 1.1).endFill();
+		g.position.set(geo.cx, geo.cy);
+		g.angle = geo.rotacao;
+		g.eventMode = "none";
+		this.contorno = g;
+		canvas.controls.addChild(g);
+	}
+
+	/* Onde está o ponto (em coordenadas da cena) em relação à peça: alça, corpo ou nada. */
+	#alvo(p, peca) {
+		const geo = geometriaDaPeca(peca);
+		const q = girarPonto(p.x - geo.cx, p.y - geo.cy, -geo.rotacao);
+		const k = 1 / this.#escala();
+		const [l, a] = [geo.largura / 2, geo.altura / 2];
+		const perto = 11 * k;
+		if (Math.hypot(q.x, q.y + a + 28 * k) <= perto * 1.2) return { tipo: "girar", geo };
+		for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+			if (Math.abs(q.x - sx * l) <= perto && Math.abs(q.y - sy * a) <= perto) return { tipo: "canto", sx, sy, geo };
+		}
+		if (Math.abs(q.x) <= l && Math.abs(q.y) <= a) return { tipo: "mover", geo };
+		return null;
+	}
+
+	#pecaSob(p) {
+		for (const peca of pecasDoQuarto(this.cena)) {
+			const geo = geometriaDaPeca(peca);
+			const q = girarPonto(p.x - geo.cx, p.y - geo.cy, -geo.rotacao);
+			if (Math.abs(q.x) <= geo.largura / 2 && Math.abs(q.y) <= geo.altura / 2) return peca;
+		}
+		return null;
+	}
+
+	#ponto(e) {
+		return canvas.canvasCoordinatesFromClient({ x: e.clientX, y: e.clientY });
+	}
+
+	#bloquear(e) {
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		e.stopPropagation();
+	}
+
+	#apertar(e) {
+		if (e.target?.id !== "board" || e.button !== 0 || !this.noQuarto || Posicionador.atual) return;
+		const p = this.#ponto(e);
+		const selecionada = this.peca();
+		let alvo = selecionada ? this.#alvo(p, selecionada) : null;
+		let peca = selecionada;
+		if (!alvo) {
+			/* Token do usuário em cima do móvel: o clique é do token. */
+			const token = canvas.tokens?.placeables.some((t) => t.visible && t.isOwner && t.bounds?.contains(p.x, p.y));
+			if (token) return;
+			peca = this.#pecaSob(p);
+			if (!peca) {
+				if (this.grupo) this.selecionar(null);
+				return;
+			}
+			this.selecionar(peca.grupo);
+			alvo = { tipo: "mover", geo: geometriaDaPeca(peca) };
+		}
+		this.#bloquear(e);
+		this.operacao = { ...alvo, peca, inicio: p, atual: { ...alvo.geo } };
+		this.#montarPrevia(peca, alvo.geo);
+	}
+
+	#mover(e) {
+		if (!this.noQuarto) return;
+		const board = document.getElementById("board");
+		const p = this.#ponto(e);
+		if (!this.operacao) {
+			if (e.target?.id !== "board" || Posicionador.atual) return;
+			const selecionada = this.peca();
+			const alvo = selecionada ? this.#alvo(p, selecionada) : null;
+			const sobre = alvo?.tipo ?? (this.#pecaSob(p) ? "mover" : null);
+			const cursor = { mover: "move", girar: "grab", canto: "nwse-resize" }[sobre] ?? "";
+			if (board && board.dataset.aaCursor !== cursor) {
+				board.style.cursor = cursor;
+				board.dataset.aaCursor = cursor;
+			}
+			return;
+		}
+		this.#bloquear(e);
+		const op = this.operacao;
+		const g = op.geo;
+		const nova = { ...g };
+		if (op.tipo === "mover") {
+			nova.cx = g.cx + (p.x - op.inicio.x);
+			nova.cy = g.cy + (p.y - op.inicio.y);
+		} else if (op.tipo === "girar") {
+			let angulo = (Math.atan2(p.y - g.cy, p.x - g.cx) * 180) / Math.PI + 90;
+			if (e.shiftKey) angulo = Math.round(angulo / 15) * 15;
+			nova.rotacao = Math.round(((angulo % 360) + 360) % 360);
+		} else if (op.tipo === "canto") {
+			/* O canto oposto fica parado; a conta é feita no referencial da peça. */
+			const q = girarPonto(p.x - g.cx, p.y - g.cy, -g.rotacao);
+			const oposto = { x: (-op.sx * g.largura) / 2, y: (-op.sy * g.altura) / 2 };
+			let largura = Math.max(12, Math.abs(q.x - oposto.x));
+			let altura = Math.max(12, Math.abs(q.y - oposto.y));
+			if (!e.shiftKey) {
+				const s = Math.max(largura / g.largura, altura / g.altura);
+				largura = Math.max(12, g.largura * s);
+				altura = Math.max(12, g.altura * s);
+			}
+			const centroLocal = { x: oposto.x + (op.sx * largura) / 2, y: oposto.y + (op.sy * altura) / 2 };
+			const c = girarPonto(centroLocal.x, centroLocal.y, g.rotacao);
+			Object.assign(nova, { cx: g.cx + c.x, cy: g.cy + c.y, largura, altura });
+		}
+		op.atual = nova;
+		this.#atualizarPrevia(nova);
+		this.redesenhar(nova);
+	}
+
+	async #soltar(e) {
+		const op = this.operacao;
+		if (!op) return;
+		this.#bloquear(e);
+		this.operacao = null;
+		const g = op.atual;
+		const mudou = Math.abs(g.cx - op.geo.cx) > 0.5 || Math.abs(g.cy - op.geo.cy) > 0.5 || Math.abs(g.largura - op.geo.largura) > 0.5 || Math.abs(g.altura - op.geo.altura) > 0.5 || g.rotacao !== op.geo.rotacao;
+		if (mudou) {
+			try {
+				await this.aoAlterar?.(op.peca, g);
+			} catch (erro) {
+				console.warn(erro);
+			}
+		}
+		this.#desmontarPrevia();
+		this.redesenhar();
+	}
+
+	#teclar(e) {
+		if (!this.grupo || !this.noQuarto) return;
+		const alvo = e.target;
+		if (alvo instanceof HTMLInputElement || alvo instanceof HTMLTextAreaElement || alvo?.isContentEditable) return;
+		if (e.key === "Delete" || e.key === "Backspace") {
+			this.#bloquear(e);
+			const peca = this.peca();
+			this.selecionar(null);
+			if (peca) this.aoRemover?.(peca);
+		}
+	}
+
+	/* Esc: tira a seleção. Devolve true se havia algo selecionado. */
+	soltarSelecao() {
+		if (this.operacao) {
+			this.#cancelarOperacao();
+			this.redesenhar();
+			return true;
+		}
+		if (!this.grupo) return false;
+		this.selecionar(null);
+		return true;
+	}
+
+	#cancelarOperacao() {
+		this.operacao = null;
+		this.#desmontarPrevia();
+	}
+
+	/* Prévia: cópias das texturas por cima, e as peças originais esmaecidas. */
+	#montarPrevia(peca, geo) {
+		this.#desmontarPrevia();
+		const PIXI = globalThis.PIXI;
+		const raiz = new PIXI.Container();
+		raiz.eventMode = "none";
+		const camadas = camadasDaPeca(peca).map((c) => {
+			const textura = PIXI.Texture.from(c.src);
+			const sprite = new PIXI.Sprite(textura);
+			sprite.anchor.set(0.5);
+			if (c.cobrir) {
+				const t = peca.imagem?.object?.texture ?? peca.imagem?.object?.mesh?.texture;
+				if (t) sprite.texture = t;
+			}
+			raiz.addChild(sprite);
+			return { ...c, sprite };
+		});
+		canvas.controls.addChild(raiz);
+		this.previa = { raiz, camadas, tiles: peca.tiles };
+		for (const t of peca.tiles) if (t.object?.mesh) t.object.mesh.alpha = 0.25;
+		this.#atualizarPrevia(geo);
+	}
+
+	#atualizarPrevia(geo) {
+		if (!this.previa) return;
+		const { raiz, camadas } = this.previa;
+		raiz.position.set(geo.cx, geo.cy);
+		raiz.angle = geo.rotacao;
+		for (const c of camadas) {
+			const r = c.rect(geo.largura, geo.altura);
+			c.sprite.width = r.largura;
+			c.sprite.height = r.altura;
+		}
+	}
+
+	#desmontarPrevia() {
+		if (!this.previa) return;
+		for (const t of this.previa.tiles) if (t.object?.mesh) t.object.mesh.alpha = t.alpha ?? 1;
+		if (!this.previa.raiz.destroyed) this.previa.raiz.destroy({ children: true });
+		this.previa = null;
+	}
+}

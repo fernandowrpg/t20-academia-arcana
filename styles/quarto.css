@@ -732,3 +732,37 @@ img.aa-quarto-pintura {
 .aa-painel-quarto.sem {
 	opacity: 0.35;
 }
+
+/* Ajuste no mapa */
+
+.aa-quarto-rodape {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+	padding: 0.4rem 0.75rem;
+	border-top: 1px solid var(--aa-borda);
+	font-size: 0.78rem;
+	color: var(--aa-texto-suave);
+}
+
+.aa-quarto-rodape a {
+	flex: none;
+	font-weight: bold;
+	color: var(--color-text-primary, inherit);
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.aa-quarto-rodape a.ativo i {
+	color: var(--aa-roxo);
+}
+
+.aa-quarto-pecas > li.selecionada {
+	border-color: var(--aa-ouro);
+	box-shadow: 0 0 0 2px var(--aa-ouro);
+}
+
+.aa-quarto-pecas .aa-quarto-mini,
+.aa-quarto-pecas .aa-quarto-peca-nome {
+	cursor: pointer;
+}

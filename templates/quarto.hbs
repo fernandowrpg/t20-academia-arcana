@@ -171,8 +171,8 @@
 		<ul class="aa-quarto-pecas">
 			{{#each pecas}}
 			<li data-grupo="{{grupo}}">
-				<span class="aa-quarto-mini">{{#if moldura}}<img src="{{img}}" class="pintura" alt=""><img src="{{moldura}}" class="moldura" alt="">{{else}}<img src="{{img}}" alt="">{{/if}}</span>
-				<span class="aa-quarto-peca-nome"><strong>{{nome}}</strong><small>{{detalhe}}</small></span>
+				<span class="aa-quarto-mini" data-action="selecionarPeca" data-tooltip="Selecionar no mapa">{{#if moldura}}<img src="{{img}}" class="pintura" alt=""><img src="{{moldura}}" class="moldura" alt="">{{else}}<img src="{{img}}" alt="">{{/if}}</span>
+				<span class="aa-quarto-peca-nome" data-action="selecionarPeca" data-tooltip="Selecionar no mapa"><strong>{{nome}}</strong><small>{{detalhe}}</small></span>
 				<span class="aa-quarto-acoes">
 					<a data-action="moverPeca" data-tooltip="Mover"><i class="fa-solid fa-arrows-up-down-left-right"></i></a>
 					<a data-action="girarPeca" data-graus="-90" data-tooltip="Girar 90° à esquerda"><i class="fa-solid fa-rotate-left"></i></a>
@@ -191,4 +191,8 @@
 		{{#if luz.luzes.length}}<p class="aa-quarto-dica"><i class="fa-solid fa-lightbulb"></i> {{luz.luzes.length}} luz(es): veja a aba Iluminação.</p>{{/if}}
 		{{/if}}
 	</section>
+	<footer class="aa-quarto-rodape">
+		<a data-action="alternarAjuste" class="{{#if ajustar}}ativo{{/if}}" data-tooltip="{{#if ajustar}}Desligar o ajuste no mapa (os cliques nos móveis voltam para o Foundry){{else}}Ligar o ajuste no mapa{{/if}}"><i class="fa-solid {{#if ajustar}}fa-toggle-on{{else}}fa-toggle-off{{/if}}"></i> Ajustar no mapa</a>
+		{{#if ajustar}}<span>Clique num móvel ou quadro: arraste para mover, puxe os cantos para redimensionar (Shift: livre) e a alça redonda para girar. Delete remove; Esc solta.</span>{{/if}}
+	</footer>
 </div>

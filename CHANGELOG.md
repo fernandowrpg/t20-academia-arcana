@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.24.0
+
+- Dormitórios: **ajustar no mapa**. Com a janela do quarto aberta, clicar num móvel ou quadro o seleciona com alças: arrastar move, os cantos redimensionam (mantendo a proporção; Shift deixa livre) e a alça redonda gira (Shift: de 15 em 15°). Delete remove a peça e Esc solta a seleção. Vale para os jogadores no próprio quarto, pelo mesmo caminho do mestre.
+- Clicar na miniatura ou no nome de uma peça na aba *Peças* a seleciona no mapa. O rodapé da janela liga e desliga o ajuste (desligado, os cliques nos móveis voltam a ser do Foundry); um token do usuário em cima do móvel continua recebendo o clique.
+
 ## 1.23.2
 
 - Dormitórios: os alunos também enviam **móveis próprios** do computador (aba Mobília, *Seus móveis*). A imagem é reduzida a 1024 px mantendo o fundo transparente, guardada em `assets/academia-arcana/moveis/<aluno>` e entra no mapa seguindo o mouse com 1,5 quadrado no lado maior. Os móveis enviados ficam na lista do quarto para usar de novo.
