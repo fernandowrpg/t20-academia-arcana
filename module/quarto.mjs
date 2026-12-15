@@ -238,7 +238,7 @@ export function camposDaLuz(luz) {
 /* ---------------------------------------------------------------- */
 
 export const CATEGORIAS = [
-	["camas", "Camas", "fa-solid fa-bed", /\b(beds?|bunk|cot|hammock|pillows?|cama)\b|bed[_\s-]|double ?bed|single ?bed|bedroll/],
+	["camas", "Camas", "fa-solid fa-bed", /\b(beds?|bunk|cot|hammock|pillows?|cama)\b|(^|[^a-z])bed|double ?bed|single ?bed|bedroll/],
 	["iluminacao", "Iluminação", "fa-solid fa-fire-flame-simple", /candle|lamp|lantern|torch|chandelier|brazier|fireplace|hearth|stove|lighting|\bfire\b|campfire/],
 	["estantes", "Estantes e livros", "fa-solid fa-book", /shel(f|ves)|bookcase|books?\b|book[_\s-]|scrolls?|library|wardrobe|cabinet|drawers?|dresser|cupboard|closet|locker/],
 	["mesas", "Mesas", "fa-solid fa-table", /tables?|desk|workbench|counter|altar|lectern|podium/],
@@ -267,14 +267,67 @@ export function categorias() {
 	return [...CATEGORIAS.map(([id, rotulo, icone]) => ({ id, rotulo, icone })), { id: OUTROS[0], rotulo: OUTROS[1], icone: OUTROS[2] }];
 }
 
-/* "TC_Basics Asset Pack_DoubleBed2.webp" -> "Double Bed 2" */
+/* Palavras para separar nomes colados em minúsculas ("doublebed" -> "double bed"). */
+const PALAVRAS = new Set(
+	"double single bed beds bench table tables treasure chest mounted torch lamp grand piano fur pelt book books leaning candle candles stick stair stairs stone small large wooden wood round big weapon barrel crate sack shelf shelves stove rock tree bucket ladder rake stool chair desk rug carpet wardrobe cabinet dresser plant pot vase flower bookcase case bottle cup plate bowl jug mug coat hanger arm armchair work bar counter end wall rack prop floor light flood basin locker display trophy alien grocery store screen couch square metal console curved corner terminal vent fabricator machinery medical pod cash register top side long short open closed broken old new red blue green dark white black iron gold golden silver magic crystal potion scroll map globe clock mirror statue banner curtain cloth blanket pillow fireplace chandelier lantern brazier cauldron altar throne harp lute drum dining kitchen food bread fruit wine goblet tray box pile set stack".split(" ")
+);
+
+function separarPalavras(texto) {
+	if (texto.length < 7 || !/^[a-z]+$/.test(texto)) return texto;
+	/* Programação dinâmica: menor número de pedaços, todos conhecidos. */
+	const melhor = Array(texto.length + 1).fill(null);
+	melhor[0] = [];
+	for (let i = 1; i <= texto.length; i++) {
+		for (let j = Math.max(0, i - 12); j < i; j++) {
+			if (!melhor[j] || !PALAVRAS.has(texto.slice(j, i))) continue;
+			if (!melhor[i] || melhor[j].length + 1 < melhor[i].length) melhor[i] = [...melhor[j], texto.slice(j, i)];
+		}
+	}
+	return melhor[texto.length]?.join(" ") ?? texto;
+}
+
+/* "TC_Basics Asset Pack_DoubleBed2.webp" -> "Double bed 2" */
 export function nomeDoArquivo(caminho) {
-	let nome = decodeURIComponent(caminho.split("/").pop()).replace(EXTENSOES, "");
-	nome = nome.replace(/^TC_Basics Asset Pack_/i, "").replace(/\b(INNS|colorable)\b/gi, "");
-	nome = nome.replace(/_\d+x\d+$/i, "").replace(/_A$/, "");
-	nome = nome.replace(/[_-]+/g, " ").replace(/([a-z])([A-Z0-9])/g, "$1 $2").replace(/\(\s*(\d+)\s*\)/g, "$1");
-	nome = nome.replace(/\s+/g, " ").trim();
+	let nome = caminho.split("/").pop();
+	try {
+		nome = decodeURIComponent(nome);
+	} catch {
+		/* nome já decodificado */
+	}
+	nome = nome.replace(EXTENSOES, "");
+	nome = nome.replace(/^tc[\s_-]*basics[\s_-]*asset[\s_-]*pack[\s_-]*/i, "").replace(/\b(INNS|colorable)\b/gi, "");
+	nome = nome.replace(/[_-]\d+x\d+$/i, "").replace(/[_-]a$/i, "");
+	nome = nome.replace(/[_-]+/g, " ").replace(/([a-z])([A-Z0-9])/g, "$1 $2").replace(/([a-z])(\d)/gi, "$1 $2").replace(/\(\s*(\d+)\s*\)/g, "$1");
+	nome = nome
+		.split(/\s+/)
+		.map((p) => separarPalavras(p.toLowerCase()))
+		.join(" ")
+		.replace(/\s+/g, " ")
+		.trim();
 	return nome.charAt(0).toUpperCase() + nome.slice(1);
+}
+
+/*
+ * Tamanho de uma imagem de mobília no mapa, em pixels da cena.
+ * Nomes com "_1x2" (Miska's Maps) dizem os quadrados; os demais usam a resolução do criador
+ * (Tom Cartos e InnScribe desenham em ~400 px por quadrado) ou a configuração "pxPorQuadrado".
+ */
+const PPI_POR_CRIADOR = [
+	[/tom-?cartos|tc[_-]basics/i, 400],
+	[/innscribe/i, 400],
+	[/cassastereo/i, 300]
+];
+
+export function tamanhoNoMapa(src, largura, altura, grade) {
+	const m = src.split("/").pop().match(/[_-](\d{1,2})x(\d{1,2})(?=[_.-])/i);
+	if (m) {
+		const [qx, qy] = [Number(m[1]), Number(m[2])];
+		/* A imagem pode estar deitada em relação ao nome: usa a orientação da imagem. */
+		const [a, b] = largura >= altura ? [Math.max(qx, qy), Math.min(qx, qy)] : [Math.min(qx, qy), Math.max(qx, qy)];
+		return { largura: a * grade, altura: b * grade };
+	}
+	const ppi = PPI_POR_CRIADOR.find(([re]) => re.test(src))?.[1] ?? (Number(opcao("pxPorQuadrado")) || 300);
+	return { largura: (largura * grade) / ppi, altura: (altura * grade) / ppi };
 }
 
 export function pastaDecoracao() {
@@ -678,6 +731,8 @@ export class Posicionador {
 	}
 
 	encerrar(resultado) {
+		if (this.encerrado) return;
+		this.encerrado = true;
 		if (Posicionador.atual === this) Posicionador.atual = null;
 		window.removeEventListener("pointermove", this.aoMover, true);
 		window.removeEventListener("pointerdown", this.aoApertar, true);

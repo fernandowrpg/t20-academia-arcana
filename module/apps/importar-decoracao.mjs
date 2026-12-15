@@ -48,7 +48,8 @@ export class ImportarDecoracaoApp extends HandlebarsApplicationMixin(Application
 			}
 		}
 		const assinado = (nome) => {
-			const n = nome.toLowerCase().replace(/[^a-z0-9]/g, "");
+			/* "Cze and Peku" assina como "czepeku": tira o "and" antes de comparar. */
+			const n = nome.toLowerCase().replace(/\band\b/g, "").replace(/[^a-z0-9]/g, "");
 			return this.vanities.some((v) => n.startsWith(v.toLowerCase().replace(/[^a-z0-9]/g, "")));
 		};
 		const lista = (this.criadores ?? [])

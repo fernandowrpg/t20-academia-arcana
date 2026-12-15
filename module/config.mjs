@@ -264,7 +264,7 @@ export function registrarConfiguracoes(CatalogoApp) {
 		onChange: notificar
 	});
 
-	numero("pxPorQuadrado", 200, 20, 1000);
+	numero("pxPorQuadrado", 300, 20, 1000);
 
 	game.settings.register(MODULO, "decoracao", {
 		scope: "world",

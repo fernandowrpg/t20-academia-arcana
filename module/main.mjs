@@ -25,7 +25,7 @@ import * as geracao from "./gerador.mjs";
 import { aplicarTema, registrarTema } from "./tema.mjs";
 import { QuartoApp, dialogoVincularCena } from "./apps/quarto.mjs";
 import { ImportarDecoracaoApp } from "./apps/importar-decoracao.mjs";
-import { alunoDoQuarto, atualizarCatalogo, ehQuarto, podeDecorar, quartoDoAluno, registrarSocketQuarto, vincularQuarto } from "./quarto.mjs";
+import { Posicionador, alunoDoQuarto, atualizarCatalogo, ehQuarto, podeDecorar, quartoDoAluno, registrarSocketQuarto, vincularQuarto } from "./quarto.mjs";
 
 const atualizarPainelAlunos = foundry.utils.debounce(() => PainelAlunosApp.sincronizar(), 100);
 const atualizarPainelAmeacas = foundry.utils.debounce(() => PainelAmeacasApp.sincronizar(), 100);
@@ -55,6 +55,18 @@ function abrir(actor) {
 
 Hooks.once("init", () => {
 	registrarConfiguracoes(CatalogoApp);
+	/* Esc cancela a peça que está sendo posicionada antes de o Foundry fechar janelas ou abrir o menu. */
+	game.keybindings.register(MODULO, "cancelarDecoracao", {
+		name: "Cancelar a peça da decoração",
+		hint: "Enquanto uma peça do quarto segue o mouse, cancela o posicionamento.",
+		editable: [{ key: "Escape" }],
+		precedence: CONST.KEYBINDING_PRECEDENCE.PRIORITY,
+		onDown: () => {
+			if (!Posicionador.atual) return false;
+			Posicionador.cancelar();
+			return true;
+		}
+	});
 	registrarTema();
 	aplicarTema();
 	aoMudarConfiguracao(() => {

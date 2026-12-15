@@ -74,6 +74,14 @@ async function assets(criador, pack) {
 	return out;
 }
 
+/* Nome de arquivo seguro, mantendo maiúsculas (dão nomes melhores no catálogo). */
+const nomeSeguro = (t) =>
+	String(t)
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.replace(/[^\w.-]+/g, "_")
+		.replace(/_+/g, "_");
+
 const slug = (t) =>
 	String(t)
 		.normalize("NFD")
@@ -102,7 +110,7 @@ async function arquivosExistentes(pasta) {
 	const FP = foundry.applications.apps.FilePicker.implementation;
 	try {
 		const r = await FP.browse("data", pasta);
-		return new Set(r.files.map((f) => decodeURIComponent(f.split("/").pop())));
+		return new Set(r.files.map((f) => decodeURIComponent(f.split("/").pop()).toLowerCase()));
 	} catch {
 		return new Set();
 	}
@@ -135,7 +143,7 @@ export async function importarPacks(lista, { soMobilia = true, aoProgredir } = {
 		for (const a of todos) {
 			const cat = categoriaDe(a.filepath);
 			if (soMobilia && cat === "outros") continue;
-			const nome = slug(a.filepath.split("/").pop());
+			const nome = nomeSeguro(a.filepath.split("/").pop());
 			tarefas.push({ a, pasta: `${raiz}/${slug(p.criador)}/${slug(p.nome)}/${cat}`, nome });
 		}
 	}
@@ -150,7 +158,7 @@ export async function importarPacks(lista, { soMobilia = true, aoProgredir } = {
 				await garantirPasta(t.pasta, criadas);
 				existentes.set(t.pasta, await arquivosExistentes(t.pasta));
 			}
-			if (!existentes.get(t.pasta).has(t.nome)) {
+			if (!existentes.get(t.pasta).has(t.nome.toLowerCase())) {
 				const det = await fetch(`${API}/asset/${t.a._id}?session=${session}&ms=${Date.now()}`).then((r) => (r.ok ? r.json() : null));
 				if (!det?.file_url) throw new Error("sem link");
 				const url = /^https?:/.test(det.file_url) ? det.file_url : `${det.base_url.replace(/\/+$/, "")}/${det.file_url}`;
@@ -159,7 +167,7 @@ export async function importarPacks(lista, { soMobilia = true, aoProgredir } = {
 					return r.blob();
 				});
 				await FP.upload("data", t.pasta, new File([blob], t.nome, { type: blob.type || "image/webp" }), {}, { notify: false });
-				existentes.get(t.pasta).add(t.nome);
+				existentes.get(t.pasta).add(t.nome.toLowerCase());
 				baixados++;
 			}
 		} catch (e) {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.23.1
+
+- Dormitórios: os móveis entram no tamanho certo para cada criador (Tom Cartos e InnScribe a ~400 px por quadrado, Cassastereo a 300; nomes com tamanho, como “_1x2” do Miska's Maps, ocupam esses quadrados). A configuração *Pixels por quadrado* passa a valer só para os demais e começa em 300.
+- Esc cancela a peça que está sendo posicionada sem fechar a janela do quarto nem abrir o menu do Foundry.
+- Nomes mais legíveis no catálogo (“Double bed 2” em vez de “Tc basics asset pack doublebed 2”) e nos quadros (sem “%20”). Use *Atualizar catálogo* para renomear o que já foi importado.
+- A importação do Moulinette marca o Cze and Peku como assinatura e não baixa de novo arquivos que já estão no servidor.
+- Miniaturas do catálogo com proporção fixa e abas mais curtas (*Luz*, *Peças*).
+
 ## 1.23.0
 
 - **Dormitórios**: cada aluno pode ter um quarto (cena) vinculado e decorá-lo. O mestre vincula pela cama no painel de alunos ou pelo menu da cena (*Vincular quarto a um aluno*).

@@ -72,7 +72,7 @@
 			},
 			"pxPorQuadrado": {
 				"Nome": "Pixels por quadrado da mobília",
-				"Dica": "Resolução das imagens de mobília: quantos pixels da imagem cabem num quadrado do mapa. A maioria dos packs usa 200; aumente se os móveis entrarem grandes demais."
+				"Dica": "Resolução das imagens de mobília de criadores desconhecidos: quantos pixels da imagem cabem num quadrado do mapa. Aumente se os móveis entrarem grandes demais. Tom Cartos, InnScribe, Cassastereo e os nomes com tamanho (como “_1x2”, do Miska's Maps) já têm a medida certa."
 			},
 			"transicaoPlano": {
 				"Nome": "Transição ao trocar de plano",

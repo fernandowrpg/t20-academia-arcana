@@ -22,17 +22,13 @@ import {
 	quartoDoAluno,
 	reduzirImagem,
 	srcMoldura,
+	tamanhoNoMapa,
 	tilesDoQuadro,
 	vincularQuarto
 } from "../quarto.mjs";
 import { ImportarDecoracaoApp } from "./importar-decoracao.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
-
-/* Quantos pixels da imagem de um móvel equivalem a um quadrado do mapa (padrão dos packs de 200 ppi). */
-function pxPorQuadrado() {
-	return Number(opcao("pxPorQuadrado")) || 200;
-}
 
 function alunosParaVincular() {
 	return game.actors.filter((a) => ehAluno(a) && !ehNpcGerado(a)).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
@@ -193,8 +189,8 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 			abas: [
 				{ id: "mobilia", rotulo: "Mobília", icone: "fa-solid fa-couch" },
 				{ id: "quadros", rotulo: "Quadros", icone: "fa-solid fa-image" },
-				{ id: "luz", rotulo: "Iluminação", icone: "fa-solid fa-lightbulb" },
-				{ id: "quarto", rotulo: `No quarto (${pecas.length + luzesDoQuarto(cena).length})`, icone: "fa-solid fa-list" }
+				{ id: "luz", rotulo: "Luz", icone: "fa-solid fa-lightbulb" },
+				{ id: "quarto", rotulo: `Peças (${pecas.length + luzesDoQuarto(cena).length})`, icone: "fa-solid fa-list" }
 			].map((a) => ({ ...a, ativa: a.id === this.aba })),
 			aba: this.aba,
 			mobilia: {
@@ -401,12 +397,13 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		const textura = await foundry.canvas.loadTexture(src);
 		if (!textura) return ui.notifications.warn("Não consegui carregar a imagem.");
 		const grade = canvas.grid.size;
-		let fator = (grade / pxPorQuadrado()) * this.escala;
+		const medida = tamanhoNoMapa(src, textura.width, textura.height, grade);
+		let fator = this.escala;
 		/* Imagens muito grandes (mais de 6 quadrados) começam menores. */
-		const maior = Math.max(textura.width, textura.height) * fator;
+		const maior = Math.max(medida.largura, medida.altura) * fator;
 		if (maior > grade * 6) fator *= (grade * 6) / maior;
-		const largura = Math.max(10, textura.width * fator);
-		const altura = Math.max(10, textura.height * fator);
+		const largura = Math.max(10, medida.largura * fator);
+		const altura = Math.max(10, medida.altura * fator);
 		const r = await Posicionador.iniciar({ camadas: [{ src, rect: (l, a) => ({ largura: l, altura: a }) }], largura, altura });
 		if (!r) return;
 		await this.#pedir("criar", {
@@ -485,7 +482,13 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 			altura
 		});
 		if (!r) return;
-		const nome = imagem.split("/").pop().split("?")[0].replace(/\.\w+$/, "").replace(/-[a-z0-9]{6,9}$/, "").replace(/[-_]+/g, " ").slice(0, 40);
+		let arquivo = imagem.split("/").pop().split("?")[0];
+		try {
+			arquivo = decodeURIComponent(arquivo);
+		} catch {
+			/* já decodificado */
+		}
+		const nome = arquivo.replace(/\.\w+$/, "").replace(/-[a-z0-9]{6,9}$/, "").replace(/[-_]+/g, " ").slice(0, 40);
 		const docs = tilesDoQuadro({ ...r, imagem, moldura, formato, sort: this.#proximoSort(), grupo: foundry.utils.randomID(), nome: nome || "Quadro" });
 		await this.#pedir("criar", { tipo: "Tile", docs });
 	}
