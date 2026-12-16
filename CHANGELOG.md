@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.25.2
+
+- Dormitórios: clicar num móvel ou quadro no mapa tira o foco do chat, para Delete e Esc funcionarem na peça selecionada (antes, se o cursor estivesse no chat, as teclas iam para o campo de texto).
+
 ## 1.25.1
 
 - *Completar fichas* não troca de novo a classe de quem já tem a do compêndio (as classes do compêndio vêm sem descrição, e a checagem antiga as confundia com a classe simples). Raça e classe copiadas agora guardam a origem no compêndio.

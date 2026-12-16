@@ -949,6 +949,9 @@ export class EditorNoMapa {
 			alvo = { tipo: "mover", geo: geometriaDaPeca(peca) };
 		}
 		this.#bloquear(e);
+		/* Sem o comportamento padrão o foco não sai do chat; sem isso, Delete e Esc iriam para o campo de texto. */
+		const focado = document.activeElement;
+		if (focado instanceof HTMLElement && focado.matches("input, textarea, select, [contenteditable]")) focado.blur();
 		this.operacao = { ...alvo, peca, inicio: p, atual: { ...alvo.geo } };
 		this.#montarPrevia(peca, alvo.geo);
 	}
