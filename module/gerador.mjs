@@ -1,4 +1,4 @@
-import { ATRIBUTOS, CLASSES, DISTRIBUICOES, GRAUS_PARCEIRO, NIVEL_MAXIMO, NOMES, PARCEIROS, RACAS } from "./data/alunos.mjs";
+import { ATRIBUTOS, CLASSES, DISTRIBUICOES, GRAUS_PARCEIRO, NIVEL_MAXIMO, NOMES, ORIGENS, PARCEIROS, RACAS } from "./data/alunos.mjs";
 import { GREMIOS, OFICIO_LIVRE, OFICIOS_T20 } from "./data/disciplinas.mjs";
 import { avaliarDisciplina, nomePericia, novoAluno, novoSemestre, pendenciasParaEncerrar, periciaEfetiva, preRequisitos } from "./logica.mjs";
 
@@ -80,7 +80,7 @@ export function resumoNpc(aluno) {
 	const parceiro = descricaoParceiro(npc);
 	return [
 		RESUMO_ABRE,
-		`<p><strong>Aluno da Academia Arcana.</strong> ${RACAS[npc.raca]?.nome ?? npc.raca}, ${CLASSES[npc.classe]?.nome ?? npc.classe} de ${npc.nivel}º nível${CLASSES[npc.classe] ? ` (${CLASSES[npc.classe].livro})` : ""}.</p>`,
+		`<p><strong>Aluno da Academia Arcana.</strong> ${RACAS[npc.raca]?.nome ?? npc.raca}, ${CLASSES[npc.classe]?.nome ?? npc.classe} de ${npc.nivel}º nível${CLASSES[npc.classe] ? ` (${CLASSES[npc.classe].livro})` : ""}.${npc.origem ? ` Origem: ${npc.origem}.` : ""}</p>`,
 		`<p><strong>Período:</strong> ${atual?.numero ?? "—"}º semestre · <strong>Grêmio:</strong> ${GREMIOS[aluno.gremio]?.nome ?? "—"}${aluno.bolsista ? " · bolsista" : ""}</p>`,
 		parceiro ? `<p><strong>Como parceiro:</strong> ${parceiro.rotulo} (${parceiro.beneficio}).</p>` : "",
 		`<p><strong>Perícias estudadas:</strong> ${pericias.join(", ") || "—"}</p>`,
@@ -207,6 +207,7 @@ export function gerarAluno({
 		raca,
 		classe,
 		nivel,
+		origem: sortear(ORIGENS, rng),
 		parceiro: sortear(CLASSES[classe].parceiros, rng),
 		focos: focosDeEstudo(classe, pericias, rng),
 		aptidao: Math.round((5.5 + rng() * 3) * 10) / 10
@@ -224,5 +225,5 @@ export function gerarAluno({
 			semestre.status = "cursando";
 		}
 	}
-	return { nome, raca, classe, nivel, periodo, atributos, ...pontosDaClasse(classe, nivel, atributos.total.con), aluno, pericias: periciasEstudadas(aluno) };
+	return { nome, raca, classe, nivel, periodo, origem: aluno.npc.origem, atributos, ...pontosDaClasse(classe, nivel, atributos.total.con), aluno, pericias: periciasEstudadas(aluno) };
 }

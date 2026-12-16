@@ -23,6 +23,7 @@ import * as dados from "./data/disciplinas.mjs";
 import * as logica from "./logica.mjs";
 import * as geracao from "./gerador.mjs";
 import { aplicarTema, registrarTema } from "./tema.mjs";
+import { completarFichasDosNpcs } from "./fichas.mjs";
 import { QuartoApp, dialogoVincularCena } from "./apps/quarto.mjs";
 import { ImportarDecoracaoApp } from "./apps/importar-decoracao.mjs";
 import { EditorNoMapa, Posicionador, alunoDoQuarto, atualizarCatalogo, ehQuarto, podeDecorar, quartoDoAluno, registrarSocketQuarto, vincularQuarto } from "./quarto.mjs";
@@ -90,6 +91,8 @@ Hooks.once("init", () => {
 		catalogo: () => new CatalogoApp().render({ force: true }),
 		calendario: () => CalendarioApp.abrir(),
 		gerador: () => GeradorAlunosApp.abrir(),
+		/* Põe raça, classe do compêndio e origem nas fichas dos alunos gerados antes da 1.25.0. */
+		completarFichas: () => completarFichasDosNpcs(),
 		correio: (opcoes) => CorreioApp.abrir(opcoes),
 		atividades: () => AtividadesApp.abrir(),
 		painelAlunos: () => PainelAlunosApp.sincronizar(),

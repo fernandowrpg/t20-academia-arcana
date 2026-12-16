@@ -227,6 +227,7 @@ api.secretaria();
 api.catalogo();
 api.calendario();
 api.gerador();
+api.completarFichas(); // raça, classe e origem nos alunos gerados antigos (mestre)
 api.correio();
 api.atividades();
 api.painelAlunos();

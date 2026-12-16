@@ -1,6 +1,6 @@
 /* Nomes: Heróis de Arton, Tabela 1-24 (Nomes de Personagens). */
 export const NOMES = {
-	humano: ["Hekker", "Dinlana", "Mouvo", "Khalmyrian", "Pidder", "Baziare", "Vikkander", "Andara", "Darezio", "Natuwa", "Orsen", "Kevan", "Tariana", "Valk", "Ergol", "Rilena", "Neria", "Vosser", "Zilth", "Xandara", "Belazio", "Egriana", "Molden", "Nilga", "Phadra", "Riales", "Portina", "Holdavir", "Yohll", "Astri", "Merthik", "Zasdre", "Agnigg", "Shivar"],
+	humano: ["Hekker", "Dinlana", "Mouvo", "Khalmyrian", "Pidder", "Baziare", "Vikkander", "Andara", "Darezio", "Natuwa", "Orsen", "Kevan", "Tariana", "Valk", "Ergol", "Rilena", "Neria", "Vosser", "Zilth", "Xandara", "Belazio", "Egriana", "Molden", "Morvena", "Phadra", "Riales", "Portina", "Holdavir", "Yohll", "Astri", "Merthik", "Zasdre", "Agnigg", "Shivar"],
 	anao: ["Bobrum", "Arthoram", "Dharumm", "Dharva", "Khodharann", "Thyrmah", "Movadhimm", "Kharadhan", "Vosthanum", "Dhenomm", "Khetradann", "Vorthrerem", "Theratra", "Mondhom", "Dhozardhum", "Hiradramm", "Ghoridri", "Mondharum", "Dhervadhara", "Heredrimatrim", "Dhorelonn", "Khedrurenn", "Thovattor", "Mortherimm", "Vothramin", "Gaudrimm", "Darandor", "Vormmir", "Dondarann", "Thammira", "Gadhara", "Rhommar", "Drovathir", "Bovidharimm"],
 	dahllan: ["Calixta", "Tulipa", "Briara", "Nalia", "Íris", "Lily", "Suyane", "Rennia", "Asteria", "Dahl", "Ione", "Estrelícia", "Fresia", "Ianth", "Gardenia", "Ninfania", "Zandedia", "Dianthia", "Calen", "Neruma", "Flora", "Gerbera", "Hortensia", "Ixare", "Choe", "Trelitzia", "Echaea", "Alpinia", "Limeria", "Crisântemo", "Ergilla", "Hedera", "Ocarya", "Lisana"],
 	elfo: ["Assalan", "Dandalla", "Thissalorian", "Yollaria", "Mivandre", "Aerillodala", "Phasdalian", "Govandar", "Morvalane", "Cissalia", "Erhamadoren", "Tallamasser", "Nielerendalan", "Yavallan", "Manalliare", "Ellanva", "Gillianare", "Narallandan", "Ansalloron", "Ollarandhan", "Gandolarane", "Glorillaniavar", "Nidallarian", "Denore", "Allava", "Ceris", "Mantalla", "Dallantalla", "Talleslena", "Allarandre", "Vallissaris", "Nillandra", "Missariel", "Yanara"],
@@ -29,7 +29,7 @@ export const RACAS = {
 	osteon: { nome: "Osteon", nomes: ["humano"], peso: 1 },
 	sereia: { nome: "Sereia/Tritão", nomes: ["humano"], peso: 1 },
 	silfide: { nome: "Sílfide", nomes: ["humano"], peso: 2 },
-	suraggel: { nome: "Suraggel", nomes: ["humano"], peso: 2 },
+	suraggel: { nome: "Suraggel", nomes: ["humano"], peso: 2, itens: ["Aggelus", "Sulfure"] },
 	trog: { nome: "Trog", nomes: ["humano"], peso: 1 },
 	duende: { nome: "Duende", nomes: ["humano"], peso: 1 },
 	eiradaan: { nome: "Eiradaan", nomes: ["elfo"], peso: 1 },
@@ -37,6 +37,14 @@ export const RACAS = {
 	"meio-elfo": { nome: "Meio-Elfo", nomes: ["humano", "elfo"], peso: 3 },
 	satiro: { nome: "Sátiro", nomes: ["humano"], peso: 1 }
 };
+
+/* Origens do Tormenta20 (Jogo do Ano). No sistema do Foundry a origem é só texto na ficha. */
+export const ORIGENS = [
+	"Acólito", "Amigo dos Animais", "Amnésico", "Aristocrata", "Artesão", "Artista", "Assistente de Laboratório", "Batedor", "Capanga",
+	"Charlatão", "Circense", "Criminoso", "Curandeiro", "Eremita", "Escravo", "Estudioso", "Fazendeiro", "Forasteiro", "Gladiador",
+	"Guarda", "Herdeiro", "Herói Camponês", "Marujo", "Mateiro", "Membro de Guilda", "Mercador", "Minerador", "Nômade", "Pivete",
+	"Refugiado", "Seguidor", "Selvagem", "Soldado", "Taverneiro", "Trabalhador"
+];
 
 const T20 = "Tormenta20";
 const HEROIS = "Heróis de Arton";

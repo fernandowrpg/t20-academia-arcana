@@ -1,5 +1,6 @@
 import { ATRIBUTOS, CLASSES, NIVEL_MAXIMO, RACAS } from "../data/alunos.mjs";
 import { GREMIOS } from "../data/disciplinas.mjs";
+import { completarFichasDosNpcs, itemDaClasse, itensDaRaca } from "../fichas.mjs";
 import { descricaoNpc, descricaoParceiro, gerarAluno, resumoNpc } from "../gerador.mjs";
 import { nomePericia } from "../logica.mjs";
 import { FLAG, MODULO, contextoCatalogo, disciplinasDosPersonagens, opcao, sincronizarPericias } from "../config.mjs";
@@ -38,6 +39,7 @@ export class GeradorAlunosApp extends HandlebarsApplicationMixin(ApplicationV2) 
 		window: { title: "ACADEMIA.Gerador", icon: "fa-solid fa-dice-d20", resizable: true },
 		position: { width: 560, height: 640 },
 		actions: {
+			completarFichas: GeradorAlunosApp.#completarFichas,
 			gerar: GeradorAlunosApp.#gerar,
 			abrirFicha: GeradorAlunosApp.#abrirFicha,
 			abrirVida: GeradorAlunosApp.#abrirVida,
@@ -118,16 +120,10 @@ export class GeradorAlunosApp extends HandlebarsApplicationMixin(ApplicationV2) 
 				system: {
 					atributos: Object.fromEntries(Object.keys(ATRIBUTOS).map((chave) => [chave, { base: g.atributos.base[chave], racial: g.atributos.bonus[chave] }])),
 					attributes: { pv: { value: g.pv, max: g.pv }, pm: { value: g.pm, max: g.pm } },
-					detalhes: { raca: RACAS[g.raca].nome, biography: { value: resumoNpc(g.aluno) } }
+					detalhes: { raca: RACAS[g.raca].nome, origem: g.origem, biography: { value: resumoNpc(g.aluno) } }
 				},
-				/* No sistema Tormenta20, nível, PV e PM do personagem vêm do item de classe. */
-				items: [
-					{
-						name: CLASSES[g.classe].nome,
-						type: "classe",
-						system: { niveis: g.nivel, pvPorNivel: CLASSES[g.classe].pv[1], pmPorNivel: CLASSES[g.classe].pm, inicial: true }
-					}
-				],
+				/* No sistema Tormenta20, nível, PV e PM do personagem vêm do item de classe; raça e classe vêm dos compêndios. */
+				items: [...(await itensDaRaca(g.raca)), await itemDaClasse(g.classe, g.nivel)],
 				prototypeToken: { name: g.nome, disposition: CONST.TOKEN_DISPOSITIONS.NEUTRAL, actorLink: true },
 				flags: { [MODULO]: { [FLAG]: g.aluno } }
 			});
@@ -157,6 +153,17 @@ export class GeradorAlunosApp extends HandlebarsApplicationMixin(ApplicationV2) 
 
 	static #abrirVida(event, alvo) {
 		VidaAcademicaApp.abrir(game.actors.get(alvo.closest("[data-actor]")?.dataset.actor));
+	}
+
+	static async #completarFichas(event, alvo) {
+		if (!game.user.isGM) return;
+		alvo.disabled = true;
+		try {
+			const feitos = await completarFichasDosNpcs();
+			ui.notifications.info(feitos.length ? `Fichas completadas: ${feitos.map((f) => f.nome).join(", ")}.` : "Todas as fichas dos alunos gerados já estão completas.");
+		} finally {
+			alvo.disabled = false;
+		}
 	}
 
 	static #calendario() {

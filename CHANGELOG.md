@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.25.0
+
+- Gerador de alunos: as fichas saem com o **item de raça** do compêndio (com os poderes raciais) e a **classe do compêndio** no nível sorteado, em vez de só o nome. Suraggel vira Aggelus ou Sulfure; raças e classes de *Heróis de Arton* vêm do Suplementos de Arton.
+- Cada aluno gerado ganha uma **origem** do Tormenta20, na ficha e no resumo da biografia.
+- Botão **Completar fichas** no gerador (e `api.completarFichas()`): põe raça, classe do compêndio e origem nos alunos gerados antes desta versão, mantendo os atributos que eles já tinham.
+- O nome “Nilga” saiu da tabela de nomes humanos (no lugar, “Morvena”).
+
 ## 1.24.0
 
 - Dormitórios: **ajustar no mapa**. Com a janela do quarto aberta, clicar num móvel ou quadro o seleciona com alças: arrastar move, os cantos redimensionam (mantendo a proporção; Shift deixa livre) e a alça redonda gira (Shift: de 15 em 15°). Delete remove a peça e Esc solta a seleção. Vale para os jogadores no próprio quarto, pelo mesmo caminho do mestre.
