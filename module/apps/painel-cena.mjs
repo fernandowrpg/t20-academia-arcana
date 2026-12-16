@@ -63,7 +63,7 @@ export class PainelCenaApp extends PainelFlutuante {
 				oculto: t.hidden,
 				naCarta: t.id === naCarta,
 				ficha: t.actor.testUserPermission(game.user, "LIMITED"),
-				barras: gm ? [barra("pv", "PV", pv)].filter(Boolean) : []
+				barras: gm && pv?.max > 0 ? [barra("pv", "PV", pv)] : []
 			};
 		});
 		return { gm, cena: canvas.scene?.navName || canvas.scene?.name || "", recolhido: this.recolhido, minimizado: this.minimizado, personagens, total: personagens.length };

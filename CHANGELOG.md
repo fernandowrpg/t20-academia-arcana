@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.26.1
+
+- Carta de personagem: se o combate acabar (ou o turno passar) enquanto a arte da carta ainda carrega, a carta não aparece mais depois do fim.
+- Com o tema do plano nos painéis, a carta não tem mais uma sombra retangular atrás dela.
+- Painel da cena: personagens sem PV na ficha não mostram mais a barra “0/0”.
+
 ## 1.26.0
 
 - **Painel da cena**: os personagens do mestre (tokens com ficha e sem jogador dono) na cena que está na tela, separados do painel de alunos. Mostra a disposição e, para o mestre, a vida, o botão de ocultar ou revelar o token e o de abrir a ficha. Clicar no nome centraliza o token. Por padrão só o mestre vê; a opção *Jogadores veem o painel da cena* libera nome e retrato dos personagens visíveis.

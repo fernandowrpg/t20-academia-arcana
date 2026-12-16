@@ -61,6 +61,9 @@ export class CartaApp extends PainelFlutuante {
 	/* Vez do combate que já ganhou carta, para não repetir a cada atualização do combate. */
 	static #ultimoTurno = null;
 
+	/* Origem da carta que está carregando a arte para entrar, se houver. */
+	static #pendente = null;
+
 	static deveExibir() {
 		return !!this.dados;
 	}
@@ -104,14 +107,17 @@ export class CartaApp extends PainelFlutuante {
 		/* As cores e o desenho vêm do plano atual (body[data-aa-plano]); a borda, da disposição do token. */
 		this.element.dataset.aaDisp = this.constructor.dados?.disposicao ?? "neutro";
 		this.element.classList.remove("saindo");
+		if (!context.minimizado) this.element.classList.remove("nova");
 	}
 
 	/* Mostra a carta neste navegador. Se estiver minimizada, só o ícone troca de arte e pisca. */
 	static async mostrar({ tokenId = null, img, nome, disposicao = "neutro", disposicaoNome = "Neutro", origem = "manual" }) {
 		if (!img) return;
 		const minha = ++this.#geracao;
+		this.#pendente = origem;
 		await precarregar(img);
 		if (minha !== this.#geracao) return;
+		this.#pendente = null;
 		this.dados = { tokenId, img, nome, disposicao, disposicaoNome, origem };
 		this.sincronizar();
 		Hooks.callAll(`${MODULO}.carta`, this.dados);
@@ -125,8 +131,11 @@ export class CartaApp extends PainelFlutuante {
 
 	/* Tira a carta da tela (virando de costas). Com origem, só tira se a carta for daquela origem. */
 	static async esconder({ origem = null } = {}) {
-		if (!this.dados || (origem && this.dados.origem !== origem)) return;
+		/* Uma carta ainda carregando a arte também conta: o novo número de geração a cancela. */
+		const naTela = this.dados?.origem ?? this.#pendente;
+		if (!naTela || (origem && naTela !== origem)) return;
 		const minha = ++this.#geracao;
+		this.#pendente = null;
 		this.dados = null;
 		Hooks.callAll(`${MODULO}.carta`, null);
 		const el = this.instancia?.element;
@@ -162,7 +171,9 @@ export class CartaApp extends PainelFlutuante {
 	/* Combate: a carta de quem está na vez. Cada navegador decide sozinho; ocultos só aparecem ao mestre. */
 	static sincronizarTurno() {
 		if (!game.ready) return;
-		const combate = game.combats?.viewed ?? game.combat;
+		/* Logo depois de apagar o combate, o rastreador ainda o aponta como visto: só vale um combate que existe. */
+		let combate = game.combats?.viewed;
+		if (!combate || !game.combats.has(combate.id)) combate = game.combat;
 		const combatente = opcao("cartaNoTurno") && combate?.started ? combate.combatant : null;
 		const token = combatente?.token;
 		const valido = token && (!combatente.hidden || game.user.isGM);

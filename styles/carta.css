@@ -34,7 +34,8 @@ body .academia-arcana.aa-painel.aa-carta-painel {
 	background: transparent;
 	border: none;
 	border-radius: 14px;
-	box-shadow: none;
+	/* O tema do plano põe uma sombra nos painéis; na carta ela desenharia um retângulo atrás. */
+	box-shadow: none !important;
 	perspective: 1100px;
 }
 
