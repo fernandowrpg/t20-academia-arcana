@@ -115,6 +115,17 @@ Um painel pequeno, sempre visível, mostra uma bandeira por grêmio. Cada bandei
 - **Encerrar o semestre**: na Secretaria, **Encerrar o placar do semestre** pede um nome para o período, registra os pontos e os campeões (empates dividem o título), anuncia o resultado no chat e recomeça a contagem do zero. O histórico fica na Secretaria, e o painel mostra o último campeão. Não dá para desfazer um encerramento.
 - A contagem recomeça a partir do que cada aluno já tinha no momento do encerramento: aprovações e atividades anteriores não voltam a pontuar.
 
+### Mural do Grêmio Estudantil
+
+O botão de alfinete no painel do placar abre o **Mural do Grêmio**, onde fica registrada cada novidade dos grêmios, da mais nova para a mais antiga, com a data de Arton e a hora real. O alfinete mostra quantas novidades o usuário ainda não viu, e cada usuário recebe uma notificação quando chega uma (configuração *Avisar quando o Mural do Grêmio tiver novidade*).
+
+- **Pontos**: quando um aluno conclui uma atividade extracurricular, o mural mostra o aluno, a atividade, o professor, quantos pontos o grêmio ganhou e com quantos pontos ficou no placar. Os pontos avulsos do mestre (na Secretaria ou no botão *Dar ou tirar pontos* do mural, com o motivo) também entram, positivos ou negativos.
+- **Boletim**: quando uma disciplina passa a *Aprovado* ou *Reprovado*, o mural mostra o aluno, as disciplinas com a nota, os pontos que as aprovações renderam ao grêmio e o total acumulado. Disciplinas fechadas juntas (no encerramento do semestre, por exemplo) saem numa entrada só.
+- **Avisos**: o mestre publica avisos assinados por um professor com ficha ou por um funcionário, a diretoria, a secretaria ou o próprio grêmio estudantil, com nome livre; os jogadores donos da ficha de um professor publicam em nome dele. O aviso pode ser para todos os alunos ou para um grêmio.
+- **Placar**: o encerramento do placar do semestre entra com os campeões e a pontuação final.
+- Filtros por tipo e por grêmio. O mestre fixa avisos no topo, tira entradas e limpa o mural (os fixados ficam); tirar uma entrada não muda o placar. O mural guarda as 300 entradas mais recentes.
+- Só o mestre conectado grava no mural. O que os jogadores mudarem nas fichas com o mestre fora entra no mural quando ele voltar. Os NPCs do Gerador de Alunos só aparecem se *Placar: NPCs gerados pontuam* estiver marcada.
+
 ### Corpo docente
 
 Na Secretaria, o quadro **Corpo docente** lista os professores citados no catálogo de disciplinas e os cadastrados pelo mestre. Em cada linha, escolha a ficha (ator) daquele professor ou use o botão para criar uma ficha de NPC com o nome dele, na pasta *Professores da Academia*. Disciplinas com dois professores (como *Prática Aventuresca*) contam para os dois.
@@ -236,6 +247,9 @@ api.atividades();
 api.painelAlunos();
 api.painelAmeacas();
 api.painelPlacar();
+api.mural(); // Mural do Grêmio Estudantil
+api.aviso({ titulo, texto, gremio, autor }); // autor: id da ficha do professor; sem ficha (mestre): cargo e nomeAutor
+api.darPontos("leao", 10, "Venceu o torneio"); // pontos avulsos com motivo no mural (mestre)
 api.painelTeste();
 api.testeEstendido(); // editor (mestre)
 api.desafio(dados); // cria ou atualiza (pelo título) o teste estendido, guarda e mostra a todos

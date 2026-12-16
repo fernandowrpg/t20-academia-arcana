@@ -2,6 +2,8 @@ import { MODULO, ehAluno, opcao } from "../config.mjs";
 import { lerPlacar, nomesDosCampeoes, pontuacao } from "../placar.mjs";
 import { PainelFlutuante } from "./painel.mjs";
 import { SecretariaApp } from "./secretaria.mjs";
+import { MuralApp } from "./mural.mjs";
+import { naoLidasDoMural } from "../mural.mjs";
 
 export class PainelPlacarApp extends PainelFlutuante {
 	static CHAVE = "placar";
@@ -15,7 +17,8 @@ export class PainelPlacarApp extends PainelFlutuante {
 	static DEFAULT_OPTIONS = {
 		classes: ["aa-painel-placar"],
 		actions: {
-			secretaria: PainelPlacarApp.#secretaria
+			secretaria: PainelPlacarApp.#secretaria,
+			mural: PainelPlacarApp.#mural
 		}
 	};
 
@@ -38,6 +41,7 @@ export class PainelPlacarApp extends PainelFlutuante {
 		return {
 			gm: game.user.isGM,
 			recolhido: this.recolhido,
+			novidades: naoLidasDoMural(),
 			minimizado: this.minimizado,
 			gremios: gremios.map((g) => ({
 				id: g.id,
@@ -51,6 +55,10 @@ export class PainelPlacarApp extends PainelFlutuante {
 			})),
 			ultimo: ultimo && { rotulo: ultimo.rotulo, campeoes: nomesDosCampeoes(ultimo).join(" e ") || "sem campeão" }
 		};
+	}
+
+	static #mural() {
+		MuralApp.abrir();
 	}
 
 	static #secretaria() {
