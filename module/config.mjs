@@ -165,6 +165,32 @@ export function registrarConfiguracoes(CatalogoApp) {
 		onChange: notificar
 	});
 
+	/* Mural do Grêmio Estudantil: entradas e a base das fichas para perceber o que mudou (veja mural.mjs). */
+	game.settings.register(MODULO, "mural", {
+		scope: "world",
+		config: false,
+		type: Object,
+		default: { entradas: [], base: null },
+		onChange: notificar
+	});
+
+	game.settings.register(MODULO, "muralLido", {
+		scope: "client",
+		config: false,
+		type: Number,
+		default: 0,
+		onChange: notificar
+	});
+
+	game.settings.register(MODULO, "muralAvisos", {
+		name: "ACADEMIA.Config.muralAvisos.Nome",
+		hint: "ACADEMIA.Config.muralAvisos.Dica",
+		scope: "client",
+		config: true,
+		type: Boolean,
+		default: true
+	});
+
 	game.settings.register(MODULO, "ameacasJogadores", {
 		name: "ACADEMIA.Config.ameacasJogadores.Nome",
 		hint: "ACADEMIA.Config.ameacasJogadores.Dica",

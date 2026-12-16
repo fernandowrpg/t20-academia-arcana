@@ -1,0 +1,117 @@
+<div class="aa-janela">
+	<ul class="aa-mural-placar">
+		{{#each gremios}}
+		<li style="--aa-cor: {{cor}}" data-tooltip="{{nome}} ({{apelido}})"><i class="{{icone}}"></i> <span>{{apelido}}</span> <strong>{{pontos}}</strong></li>
+		{{/each}}
+	</ul>
+	<nav class="aa-abas aa-mural-filtros">
+		{{#each filtros}}<a class="aa-aba {{#if ativo}}ativa{{/if}}" data-action="filtro" data-tipo="{{id}}"><i class="{{icone}}"></i> {{nome}}</a>{{/each}}
+		<select name="aa-mural-filtro-gremio" aria-label="Filtrar por grêmio">
+			<option value="">Todos os grêmios</option>
+			{{#each gremios}}<option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>{{/each}}
+		</select>
+	</nav>
+	<section class="aa-conteudo">
+		{{#if podePublicar}}
+		<details class="aa-cartao aa-mural-novo">
+			<summary><i class="fa-solid fa-bullhorn"></i> Publicar um aviso</summary>
+			<div class="aa-gerador-campos">
+				<label>Assinado por
+					<select name="aa-mural-autor">
+						{{#if gm}}<option value="">— funcionário ou setor —</option>{{/if}}
+						{{#each professores}}<option value="{{id}}">{{nome}} (professor)</option>{{/each}}
+					</select>
+				</label>
+				{{#if gm}}
+				<label class="aa-mural-livre">Cargo
+					<select name="aa-mural-cargo">{{#each cargos}}<option value="{{id}}">{{nome}}</option>{{/each}}</select>
+				</label>
+				<label class="aa-mural-livre">Nome
+					<input type="text" name="aa-mural-nome" maxlength="60" placeholder="Zelador Brom">
+				</label>
+				{{/if}}
+				<label>Para
+					<select name="aa-mural-gremio">
+						<option value="">Todos os alunos</option>
+						{{#each gremios}}<option value="{{id}}">{{nome}}</option>{{/each}}
+					</select>
+				</label>
+			</div>
+			<label class="aa-mural-campo">Título
+				<input type="text" name="aa-mural-titulo" maxlength="80" placeholder="Biblioteca fechada na Noite de Wynna">
+			</label>
+			<label class="aa-mural-campo">Texto
+				<textarea name="aa-mural-texto" rows="3" maxlength="2000" placeholder="O que os alunos precisam saber..."></textarea>
+			</label>
+			<div class="aa-botoes">
+				{{#if gm}}<button type="button" data-action="darPontos"><i class="fa-solid fa-star"></i> Dar ou tirar pontos</button>{{/if}}
+				<button type="button" data-action="publicar"><i class="fa-solid fa-thumbtack"></i> Publicar no mural</button>
+			</div>
+		</details>
+		{{/if}}
+
+		{{#each entradas}}
+		<article class="aa-mural-entrada tipo-{{tipo}} {{#if fixado}}fixado{{/if}} {{#if nova}}nova{{/if}}" style="--aa-cor: {{cor}}" data-entrada="{{id}}">
+			<header>
+				<i class="{{icone}} aa-mural-icone"></i>
+				<div class="aa-mural-titulo">
+					<strong>{{titulo}}</strong>
+					<small>
+						{{#if fixado}}<i class="fa-solid fa-thumbtack" data-tooltip="Fixado no topo"></i>{{/if}}
+						{{#if dataArton}}{{dataArton}} · {{/if}}{{quando}}{{#if nova}} · <span class="aa-mural-selo">novo</span>{{/if}}
+					</small>
+				</div>
+				{{#if pontosTexto}}<span class="aa-mural-pontos {{#if negativo}}negativo{{/if}}" data-tooltip="Pontos para o grêmio">{{pontosTexto}}</span>{{/if}}
+				{{#if ../gm}}
+				<span class="aa-mural-acoes">
+					{{#if (eq tipo "aviso")}}<a data-action="fixar" data-tooltip="{{#if fixado}}Soltar do topo{{else}}Fixar no topo{{/if}}"><i class="fa-solid fa-thumbtack"></i></a>{{/if}}
+					<a data-action="remover" data-tooltip="Tirar do mural"><i class="fa-solid fa-xmark"></i></a>
+				</span>
+				{{/if}}
+			</header>
+
+			{{#if (eq tipo "aviso")}}
+			<p class="aa-mural-autor"><i class="fa-solid fa-feather"></i> {{autor}}{{#if cargo}} <small>· {{cargo}}</small>{{/if}} → {{#if gremio}}<span class="aa-etiqueta" style="--aa-cor: {{gremio.cor}}"><i class="{{gremio.icone}}"></i> {{gremio.nome}}</span>{{else}}todos os alunos{{/if}}</p>
+			{{#if texto}}<p class="aa-mural-texto">{{texto}}</p>{{/if}}
+			{{/if}}
+
+			{{#if (eq tipo "pontos")}}
+			<p>
+				{{#if nomeAluno}}{{#if aluno}}<a data-action="abrirAluno" data-aluno="{{aluno}}">{{nomeAluno}}</a>{{else}}<strong>{{nomeAluno}}</strong>{{/if}}: {{/if}}{{detalhe}}
+			</p>
+			{{/if}}
+
+			{{#if (eq tipo "boletim")}}
+			<p>{{#if aluno}}<a data-action="abrirAluno" data-aluno="{{aluno}}">{{nomeAluno}}</a>{{else}}<strong>{{nomeAluno}}</strong>{{/if}}</p>
+			<ul class="aa-mural-disciplinas">
+				{{#each disciplinas}}
+				<li class="situacao-{{situacao}}"><span>{{nome}} <small>({{semestre}}º semestre)</small></span>{{#if nota}}<em>{{nota}}</em>{{/if}}<span class="aa-pilula">{{rotulo}}</span></li>
+				{{/each}}
+			</ul>
+			{{/if}}
+
+			{{#if (eq tipo "placar")}}
+			<p><i class="fa-solid fa-crown"></i> Campeão: <strong>{{campeoes}}</strong></p>
+			<ul class="aa-mural-final">
+				{{#each placar}}<li class="{{#if campeao}}campeao{{/if}}" style="--aa-cor: {{cor}}">{{nome}} <strong>{{pontos}}</strong></li>{{/each}}
+			</ul>
+			{{/if}}
+
+			{{#if gremio}}{{#unless (eq tipo "aviso")}}
+			<footer class="aa-mural-rodape">
+				<span class="aa-etiqueta" style="--aa-cor: {{gremio.cor}}"><i class="{{gremio.icone}}"></i> {{gremio.nome}}</span>
+				{{#if semPontos}}<small>não pontuou</small>{{/if}}
+				{{#if temTotal}}<small>agora com <strong>{{total}}</strong> ponto(s) no placar</small>{{/if}}
+			</footer>
+			{{/unless}}{{/if}}
+		</article>
+		{{else}}
+		<div class="aa-vazio">
+			<i class="fa-solid fa-thumbtack"></i>
+			<p>Nada no mural ainda. Aprovações, reprovações, atividades concluídas, pontos dos grêmios e avisos de professores e funcionários aparecem aqui.</p>
+		</div>
+		{{/each}}
+		<p class="aa-dica">Cada aprovação vale {{valores.aprovacao}} ponto(s) e cada atividade extracurricular concluída vale {{valores.atividade}} para o grêmio do aluno.</p>
+		{{#if gm}}<div class="aa-botoes"><button type="button" class="aa-perigo" data-action="limpar"><i class="fa-solid fa-broom"></i> Limpar o mural (mantém os fixados)</button></div>{{/if}}
+	</section>
+</div>

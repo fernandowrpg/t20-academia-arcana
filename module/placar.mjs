@@ -1,6 +1,7 @@
 import { GREMIOS } from "./data/disciplinas.mjs";
 import { estatisticas } from "./logica.mjs";
 import { MODULO, ehAluno, lerAluno, opcao } from "./config.mjs";
+import { registrarAvulsos, registrarEncerramento } from "./mural.mjs";
 
 /* O placar conta as aprovações e as atividades extracurriculares concluídas desde o último fechamento.
    "base" guarda quanto cada aluno já tinha quando o placar foi fechado; só o que veio depois pontua. */
@@ -44,11 +45,20 @@ export function pontuacao(placar = lerPlacar()) {
 }
 
 /* Pontos avulsos do mestre: torneios entre grêmios, façanhas, punições. */
-export async function definirAvulsos(gremio, valor) {
+export async function definirAvulsos(gremio, valor, motivo = "") {
 	if (!game.user.isGM || !GREMIOS[gremio]) return;
 	const placar = lerPlacar();
+	const antes = Number(placar.ajustes[gremio]) || 0;
 	placar.ajustes[gremio] = Math.round(Number(valor)) || 0;
 	await game.settings.set(MODULO, "placar", placar);
+	await registrarAvulsos(gremio, antes, placar.ajustes[gremio], motivo);
+}
+
+/* Soma (ou tira) pontos avulsos de um grêmio, com o motivo que vai para o mural. */
+export async function darPontos(gremio, pontos, motivo = "") {
+	if (!game.user.isGM || !GREMIOS[gremio]) return;
+	const atual = Number(lerPlacar().ajustes[gremio]) || 0;
+	await definirAvulsos(gremio, atual + (Math.round(Number(pontos)) || 0), motivo);
 }
 
 /* Fecha o semestre: registra os pontos e os campeões, zera os avulsos e recomeça a contagem. */
@@ -74,6 +84,7 @@ export async function encerrarPlacar(rotulo) {
 		.sort((a, b) => b.pontos - a.pontos)
 		.map((g) => `<li>${g.nome}: ${g.pontos}</li>`)
 		.join("");
+	await registrarEncerramento(registro);
 	await ChatMessage.create({ content: `<h3>Placar dos Grêmios: ${registro.rotulo.replace(/</g, "&lt;")}</h3><p>${resultado}</p><ul>${linhas}</ul>` });
 	return registro;
 }

@@ -9,6 +9,7 @@
 		"Catalogo": "Catálogo de Disciplinas",
 		"Planos": "Planos da Expedição",
 		"TesteEstendido": "Teste Estendido",
+		"Mural": "Mural do Grêmio Estudantil",
 		"BotaoFicha": "Academia",
 		"Config": {
 			"minDisciplinas": {
@@ -108,7 +109,11 @@
 			},
 			"placarNpcs": {
 				"Nome": "Placar: NPCs gerados pontuam",
-				"Dica": "Desmarcado, só contam para o placar os alunos que não foram criados pelo Gerador de Alunos."
+				"Dica": "Desmarcado, só contam para o placar os alunos que não foram criados pelo Gerador de Alunos. Também decide se as notas e atividades dos NPCs gerados aparecem no Mural do Grêmio."
+			},
+			"muralAvisos": {
+				"Nome": "Avisar quando o Mural do Grêmio tiver novidade",
+				"Dica": "Mostra uma notificação quando um professor ou funcionário publica um aviso ou um grêmio ganha pontos."
 			},
 			"ameacasJogadores": {
 				"Nome": "Painel de ameaças para jogadores",

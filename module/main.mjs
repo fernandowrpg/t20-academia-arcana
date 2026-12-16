@@ -6,6 +6,9 @@ import { CalendarioApp } from "./apps/calendario.mjs";
 import { GeradorAlunosApp } from "./apps/gerador.mjs";
 import { CorreioApp } from "./apps/correio.mjs";
 import { AtividadesApp } from "./apps/atividades.mjs";
+import { MuralApp } from "./apps/mural.mjs";
+import { conferirFicha, conferirFichas, publicarAviso, registrarSocketMural } from "./mural.mjs";
+import { darPontos } from "./placar.mjs";
 import { ehConversa, migrarRegistroAntigo, registrarGuardas, registrarSocket, sincronizarPermissoes, totalNaoLidas } from "./correio.mjs";
 import { PainelAlunosApp } from "./apps/painel-alunos.mjs";
 import { PainelAmeacasApp } from "./apps/painel-ameacas.mjs";
@@ -82,6 +85,8 @@ Hooks.once("init", () => {
 		CalendarioApp.atualizar();
 		CorreioApp.atualizar();
 		AtividadesApp.atualizar();
+		MuralApp.atualizar();
+		MuralApp.conferirNovidades();
 		conferirCorreio();
 		atualizarPainelPlacar();
 		atualizarPainelAlunos();
@@ -101,6 +106,10 @@ Hooks.once("init", () => {
 		completarFichas: () => completarFichasDosNpcs(),
 		correio: (opcoes) => CorreioApp.abrir(opcoes),
 		atividades: () => AtividadesApp.abrir(),
+		/* Mural do Grêmio Estudantil; aviso({ titulo, texto, gremio, autor (id da ficha do professor) | cargo + nomeAutor }). */
+		mural: () => MuralApp.abrir(),
+		aviso: (dados) => publicarAviso(dados),
+		darPontos: (gremio, pontos, motivo) => darPontos(gremio, pontos, motivo),
 		painelAlunos: () => PainelAlunosApp.sincronizar(),
 		painelAmeacas: () => PainelAmeacasApp.sincronizar(),
 		painelPlacar: () => PainelPlacarApp.sincronizar(),
@@ -145,6 +154,7 @@ Hooks.once("ready", () => {
 	registrarSocket();
 	registrarSocketTransicao();
 	registrarSocketQuarto();
+	registrarSocketMural();
 	CartaApp.registrarSocket();
 	registrarGuardas();
 	migrarRegistroAntigo().then(() => sincronizarPermissoes());
@@ -157,9 +167,13 @@ Hooks.once("ready", () => {
 	PainelTesteApp.sincronizar();
 	PainelCenaApp.sincronizar();
 	CartaApp.sincronizarTurno();
+	MuralApp.conferirNovidades();
+	/* O que mudou nas fichas enquanto o mestre estava fora entra no mural agora. */
+	conferirFichas();
 });
 
 Hooks.on("updateActor", (actor, mudancas) => {
+	if (foundry.utils.hasProperty(mudancas, `flags.${MODULO}`) || foundry.utils.hasProperty(mudancas, `flags.-=${MODULO}`)) conferirFicha(actor);
 	atualizarPainelAlunos();
 	if (foundry.utils.hasProperty(mudancas, `flags.${MODULO}`)) atualizarPainelPlacar();
 	atualizarPainelAmeacas();
@@ -189,12 +203,14 @@ for (const gancho of ["createJournalEntryPage", "updateJournalEntryPage", "delet
 
 Hooks.on("createActor", (actor) => {
 	if (!ehAluno(actor)) return;
+	conferirFicha(actor);
 	atualizarPainelPlacar();
 	SecretariaApp.atualizar();
 	CalendarioApp.atualizar();
 });
 
 Hooks.on("deleteActor", () => {
+	conferirFichas();
 	atualizarPainelPlacar();
 	SecretariaApp.atualizar();
 	CalendarioApp.atualizar();

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.28.0
+
+- **Mural do Grêmio Estudantil**: o botão de alfinete no painel do placar abre um mural com cada novidade dos grêmios, da mais nova para a mais antiga, com data de Arton e hora real. O alfinete conta as novidades ainda não vistas, e uma notificação avisa quando chega uma (configuração *Avisar quando o Mural do Grêmio tiver novidade*).
+- Entram no mural sozinhos: disciplinas que passam a **aprovado ou reprovado** (com a nota, os pontos que as aprovações renderam ao grêmio e o total acumulado), **atividades extracurriculares concluídas** (com os pontos), **pontos avulsos** do mestre e o **encerramento do placar** com os campeões.
+- **Avisos**: o mestre publica em nome de um professor com ficha ou de um funcionário, da diretoria, da secretaria ou do grêmio estudantil; jogadores donos da ficha de um professor publicam em nome dele. O aviso vai para todos os alunos ou para um grêmio, e o mestre pode fixá-lo no topo.
+- Botão *Dar ou tirar pontos* no mural (mestre): lança pontos avulsos com o motivo. Filtros por tipo e por grêmio; o mestre tira entradas e limpa o mural sem mexer no placar.
+- API: `api.mural()`, `api.aviso(dados)` e `api.darPontos(gremio, pontos, motivo)`.
+
 ## 1.27.0
 
 - Carta de personagem: **barras de PV e PM sem números**, sobrepostas na base da arte, logo acima do nome. A barra de PV muda de cor com o estado (ferido, grave) e as barras acompanham o dano em tempo real, sem virar a carta de novo. Personagens de jogador mostram as barras a todos; nos personagens do mestre, ele escolhe pelo botão de coração no painel da cena se os jogadores as veem (o mestre sempre vê).

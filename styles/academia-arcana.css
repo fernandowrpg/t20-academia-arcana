@@ -2642,3 +2642,241 @@
 	position: static;
 	font-size: 0.75rem;
 }
+
+/* ---------------------------------------------------------------- */
+/*  Mural do Grêmio Estudantil                                      */
+/* ---------------------------------------------------------------- */
+
+.academia-arcana .aa-mural-placar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	list-style: none;
+	margin: 0;
+	padding: 0.6rem 0.75rem 0.4rem;
+}
+
+.academia-arcana .aa-mural-placar li {
+	flex: 1 1 0;
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-width: 7rem;
+	padding: 0.25rem 0.5rem;
+	border-radius: 6px;
+	border-left: 4px solid var(--aa-cor);
+	background: color-mix(in srgb, var(--aa-cor) 14%, transparent);
+	white-space: nowrap;
+}
+
+.academia-arcana .aa-mural-placar li i {
+	color: var(--aa-cor);
+}
+
+.academia-arcana .aa-mural-placar li span {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 0.85rem;
+}
+
+.academia-arcana .aa-mural-placar li strong {
+	font-variant-numeric: tabular-nums;
+}
+
+.academia-arcana .aa-mural-filtros {
+	align-items: center;
+	flex-wrap: wrap;
+}
+
+.academia-arcana .aa-mural-filtros select {
+	margin-left: auto;
+	width: auto;
+	max-width: 12rem;
+}
+
+.academia-arcana .aa-mural-novo summary {
+	cursor: pointer;
+	font-weight: bold;
+	color: var(--aa-roxo);
+	padding: 0.25rem 0;
+}
+
+.academia-arcana .aa-mural-novo[open] summary {
+	margin-bottom: 0.5rem;
+}
+
+.academia-arcana .aa-mural-novo [hidden] {
+	display: none;
+}
+
+.academia-arcana .aa-mural-campo {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	margin-top: 0.5rem;
+	font-weight: bold;
+}
+
+.academia-arcana .aa-mural-campo textarea {
+	resize: vertical;
+	font-weight: normal;
+}
+
+.academia-arcana .aa-mural-novo .aa-botoes {
+	justify-content: flex-end;
+	margin-top: 0.5rem;
+}
+
+.academia-arcana .aa-mural-entrada {
+	border: 1px solid var(--aa-borda);
+	border-left: 5px solid var(--aa-cor);
+	border-radius: 6px;
+	padding: 0.5rem 0.75rem;
+	background: color-mix(in srgb, var(--aa-cor) 5%, transparent);
+}
+
+.academia-arcana .aa-mural-entrada.tipo-aviso {
+	background: color-mix(in srgb, var(--aa-ouro) 9%, transparent);
+}
+
+.academia-arcana .aa-mural-entrada.fixado {
+	box-shadow: 0 0 0 1px var(--aa-ouro) inset;
+}
+
+.academia-arcana .aa-mural-entrada.nova {
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--aa-roxo) 55%, transparent);
+}
+
+.academia-arcana .aa-mural-entrada header {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+}
+
+.academia-arcana .aa-mural-icone {
+	color: var(--aa-cor);
+	font-size: 1.1rem;
+	margin-top: 0.15rem;
+}
+
+.academia-arcana .aa-mural-entrada.tipo-aviso .aa-mural-icone {
+	color: var(--aa-ouro);
+}
+
+.academia-arcana .aa-mural-titulo {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.academia-arcana .aa-mural-titulo small {
+	color: var(--aa-texto-suave);
+}
+
+.academia-arcana .aa-mural-selo {
+	color: var(--aa-roxo);
+	font-weight: bold;
+	text-transform: uppercase;
+	font-size: 0.7rem;
+}
+
+.academia-arcana .aa-mural-pontos {
+	font-weight: bold;
+	font-size: 1.05rem;
+	color: var(--aa-verde);
+	font-variant-numeric: tabular-nums;
+}
+
+.academia-arcana .aa-mural-pontos.negativo {
+	color: var(--aa-vermelho);
+}
+
+.academia-arcana .aa-mural-acoes {
+	display: flex;
+	gap: 0.4rem;
+	opacity: 0.6;
+}
+
+.academia-arcana .aa-mural-acoes:hover {
+	opacity: 1;
+}
+
+.academia-arcana .aa-mural-entrada p {
+	margin: 0.35rem 0 0;
+}
+
+.academia-arcana .aa-mural-texto {
+	white-space: pre-wrap;
+}
+
+.academia-arcana .aa-mural-autor small {
+	color: var(--aa-texto-suave);
+}
+
+.academia-arcana .aa-mural-disciplinas,
+.academia-arcana .aa-mural-final {
+	list-style: none;
+	margin: 0.35rem 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+}
+
+.academia-arcana .aa-mural-disciplinas li {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.academia-arcana .aa-mural-disciplinas li > span:first-child {
+	flex: 1;
+}
+
+.academia-arcana .aa-mural-disciplinas em {
+	font-style: normal;
+	font-weight: bold;
+	font-variant-numeric: tabular-nums;
+}
+
+.academia-arcana .aa-mural-disciplinas .situacao-aprovado .aa-pilula {
+	border-color: var(--aa-verde);
+	color: var(--aa-verde);
+}
+
+.academia-arcana .aa-mural-disciplinas .situacao-reprovado .aa-pilula {
+	border-color: var(--aa-vermelho);
+	color: var(--aa-vermelho);
+}
+
+.academia-arcana .aa-mural-final {
+	flex-direction: row;
+	flex-wrap: wrap;
+}
+
+.academia-arcana .aa-mural-final li {
+	padding: 0 0.5rem;
+	border-left: 3px solid var(--aa-cor);
+}
+
+.academia-arcana .aa-mural-final li.campeao {
+	font-weight: bold;
+	background: color-mix(in srgb, var(--aa-ouro) 18%, transparent);
+}
+
+.academia-arcana .aa-mural-rodape {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin-top: 0.4rem;
+	color: var(--aa-texto-suave);
+}
+
+.aa-painel .aa-painel-mural sup {
+	margin-left: 1px;
+	color: var(--aa-ambar);
+	font-weight: bold;
+}
