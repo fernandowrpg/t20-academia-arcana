@@ -1,0 +1,378 @@
+/* ------------------------------------------------------------------ */
+/* Carta de personagem (lado esquerdo da tela)                         */
+/* As cores e o desenho vêm do plano atual: body[data-aa-plano] define  */
+/* as variáveis --aa-p-* (planos.css); sem plano, roxo e ouro.          */
+/* A borda de fora muda com a disposição do token (data-aa-disp).       */
+/* Os seletores começam por body para vencer os temas dos painéis.     */
+/* ------------------------------------------------------------------ */
+
+.aa-carta-painel {
+	--aa-disp: #cfc6b0;
+	--aa-disp-brilho: rgba(207, 198, 176, 0.45);
+}
+
+.aa-carta-painel[data-aa-disp="hostil"] {
+	--aa-disp: #e04848;
+	--aa-disp-brilho: rgba(224, 72, 72, 0.55);
+}
+
+.aa-carta-painel[data-aa-disp="amistoso"] {
+	--aa-disp: #4fc27d;
+	--aa-disp-brilho: rgba(79, 194, 125, 0.5);
+}
+
+.aa-carta-painel[data-aa-disp="secreto"] {
+	--aa-disp: #b06cf0;
+	--aa-disp-brilho: rgba(176, 108, 240, 0.55);
+}
+
+body .academia-arcana.aa-painel.aa-carta-painel {
+	width: 230px;
+	max-height: none;
+	overflow: visible;
+	color: var(--aa-p-texto, #f4ecff);
+	background: transparent;
+	border: none;
+	border-radius: 14px;
+	box-shadow: none;
+	perspective: 1100px;
+}
+
+body .academia-arcana.aa-painel.aa-carta-painel .aa-painel-conteudo {
+	position: relative;
+}
+
+/* Topo: faixa por cima da carta que aparece ao passar o mouse (arrastar, minimizar, fechar). */
+body .academia-arcana.aa-painel.aa-carta-painel:not(.minimizado) .aa-painel-topo {
+	position: absolute;
+	z-index: 3;
+	inset: 6px 6px auto 6px;
+	padding: 0.25rem 0.45rem;
+	color: #fff;
+	background: linear-gradient(180deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+	border: none;
+	border-radius: 9px 9px 0 0;
+	font-family: inherit;
+	opacity: 0;
+	transition: opacity 0.2s ease;
+}
+
+body .academia-arcana.aa-painel.aa-carta-painel:not(.minimizado):is(:hover, .arrastando) .aa-painel-topo {
+	opacity: 1;
+}
+
+body .academia-arcana.aa-painel.aa-carta-painel .aa-painel-topo::before,
+body .academia-arcana.aa-painel.aa-carta-painel .aa-painel-topo::after {
+	display: none;
+}
+
+.aa-carta-painel:not(.minimizado) .aa-painel-topo strong {
+	visibility: hidden;
+	flex: 1;
+}
+
+.aa-carta-painel:not(.minimizado) .aa-carta-icone {
+	display: none;
+}
+
+/* A carta: proporção 5:7, de costas na entrada e virando para a frente. */
+.aa-carta-painel .aa-carta {
+	width: 230px;
+	aspect-ratio: 5 / 7;
+	cursor: pointer;
+	animation: aa-carta-entra 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.aa-carta-painel .aa-carta-miolo {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	transform-style: preserve-3d;
+	animation: aa-carta-vira 0.9s 0.25s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+.aa-carta-painel.saindo .aa-carta {
+	animation: aa-carta-sai 0.6s ease-in both;
+}
+
+.aa-carta-painel.saindo .aa-carta-miolo {
+	animation: aa-carta-desvira 0.45s ease-in both;
+}
+
+.aa-carta-painel .aa-carta-face {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	box-sizing: border-box;
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
+	border: 4px solid var(--aa-disp);
+	border-radius: 14px;
+	box-shadow:
+		inset 0 0 0 2px color-mix(in srgb, var(--aa-p-fundo, #1d1230) 80%, transparent),
+		inset 0 0 0 3px var(--aa-p-acento, #c9a227),
+		0 0 18px var(--aa-disp-brilho),
+		0 14px 34px rgba(0, 0, 0, 0.6);
+}
+
+.aa-carta-painel .aa-carta-frente {
+	background:
+		var(--aa-p-padrao, none),
+		linear-gradient(170deg, var(--aa-p-fundo, #1d1230), var(--aa-p-fundo-2, #2a1a45));
+}
+
+.aa-carta-painel .aa-carta-arte {
+	position: absolute;
+	inset: 3px;
+	width: calc(100% - 6px);
+	height: calc(100% - 6px);
+	object-fit: cover;
+	object-position: top center;
+	border: none;
+	border-radius: 10px;
+}
+
+.aa-carta-painel .aa-carta-nome {
+	position: absolute;
+	inset: auto 3px 3px 3px;
+	padding: 1.6rem 0.6rem 0.55rem;
+	color: var(--aa-p-texto, #f4ecff);
+	background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--aa-p-fundo, #1d1230) 92%, transparent) 55%);
+	border-top: none;
+	border-radius: 0 0 10px 10px;
+	font-family: var(--aa-fonte-titulo, "Modesto Condensed", "Palatino Linotype", serif);
+	font-size: 1.15rem;
+	font-weight: 700;
+	line-height: 1.15;
+	text-align: center;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.aa-carta-painel .aa-carta-nome::before {
+	content: "";
+	display: block;
+	width: 60%;
+	height: 1px;
+	margin: 0 auto 0.35rem;
+	background: linear-gradient(90deg, transparent, var(--aa-p-acento, #c9a227), transparent);
+}
+
+.aa-carta-painel .aa-carta-selo {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	padding: 0.15rem 0.5rem;
+	color: var(--aa-p-fundo, #1d1230);
+	background: var(--aa-p-acento, #c9a227);
+	border-radius: 999px;
+	font-size: 0.72rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* Verso: o desenho do plano com o chapéu de mago no centro. */
+.aa-carta-painel .aa-carta-verso {
+	display: grid;
+	place-items: center;
+	transform: rotateY(180deg);
+	background:
+		var(--aa-p-padrao, none),
+		radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--aa-p-acento, #c9a227) 22%, transparent), transparent 60%),
+		linear-gradient(170deg, var(--aa-p-fundo, #1d1230), var(--aa-p-fundo-2, #2a1a45));
+}
+
+.aa-carta-painel .aa-carta-verso::before {
+	content: "";
+	position: absolute;
+	inset: 12px;
+	border: 1px solid var(--aa-p-linha, rgba(201, 162, 39, 0.35));
+	border-radius: 8px;
+}
+
+.aa-carta-painel .aa-carta-verso i {
+	display: grid;
+	place-items: center;
+	width: 84px;
+	height: 84px;
+	font-size: 2.6rem;
+	color: var(--aa-p-acento, #c9a227);
+	background: var(--aa-p-topo, #5b3a8c);
+	border: 2px solid var(--aa-p-acento, #c9a227);
+	border-radius: 50%;
+	box-shadow: 0 0 22px color-mix(in srgb, var(--aa-p-acento, #c9a227) 55%, transparent);
+}
+
+/* Na vez do combate: a borda pulsa. */
+.aa-carta-painel.no-turno .aa-carta-frente {
+	animation: aa-carta-pulso 2.2s ease-in-out infinite;
+}
+
+@keyframes aa-carta-entra {
+	from {
+		opacity: 0;
+		transform: translateX(-140px) rotate(-6deg);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes aa-carta-vira {
+	from {
+		transform: rotateY(180deg);
+	}
+	to {
+		transform: rotateY(0deg);
+	}
+}
+
+@keyframes aa-carta-desvira {
+	from {
+		transform: rotateY(0deg);
+	}
+	to {
+		transform: rotateY(180deg);
+	}
+}
+
+@keyframes aa-carta-sai {
+	0%,
+	55% {
+		opacity: 1;
+		transform: none;
+	}
+	100% {
+		opacity: 0;
+		transform: translateX(-160px) rotate(-8deg);
+	}
+}
+
+@keyframes aa-carta-pulso {
+	0%,
+	100% {
+		box-shadow:
+			inset 0 0 0 2px color-mix(in srgb, var(--aa-p-fundo, #1d1230) 80%, transparent),
+			inset 0 0 0 3px var(--aa-p-acento, #c9a227),
+			0 0 14px var(--aa-disp-brilho),
+			0 14px 34px rgba(0, 0, 0, 0.6);
+	}
+	50% {
+		box-shadow:
+			inset 0 0 0 2px color-mix(in srgb, var(--aa-p-fundo, #1d1230) 80%, transparent),
+			inset 0 0 0 3px var(--aa-p-acento, #c9a227),
+			0 0 30px var(--aa-disp),
+			0 14px 34px rgba(0, 0, 0, 0.6);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aa-carta-painel .aa-carta,
+	.aa-carta-painel .aa-carta-miolo,
+	.aa-carta-painel.no-turno .aa-carta-frente {
+		animation-duration: 0.01s;
+		animation-iteration-count: 1;
+	}
+}
+
+/* Minimizada: ícone redondo com a arte, na cor da disposição; pisca quando chega carta nova. */
+body .academia-arcana.aa-painel.aa-carta-painel.minimizado {
+	background: var(--aa-p-fundo, #1d1230) !important;
+	border-color: var(--aa-disp) !important;
+	box-shadow: 0 0 10px var(--aa-disp-brilho), 0 2px 8px rgba(0, 0, 0, 0.6) !important;
+}
+
+body .academia-arcana.aa-painel.aa-carta-painel.minimizado .aa-painel-topo {
+	overflow: hidden;
+	background: none !important;
+}
+
+.aa-carta-painel.minimizado .aa-carta-icone {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: top center;
+	border: none;
+	border-radius: 50%;
+	pointer-events: none;
+}
+
+.aa-carta-painel.minimizado.nova {
+	animation: aa-carta-nova 0.5s ease-in-out 3;
+}
+
+@keyframes aa-carta-nova {
+	50% {
+		transform: scale(1.2);
+	}
+}
+
+/* ------------------------------------------------------------------ */
+/* Painel da cena: personagens do mestre                               */
+/* ------------------------------------------------------------------ */
+.academia-arcana.aa-painel-cena {
+	width: 260px;
+}
+
+.aa-painel-cena .aa-painel-item {
+	--aa-disp: #cfc6b0;
+}
+
+.aa-painel-cena .aa-painel-item.disp-hostil {
+	--aa-disp: #e04848;
+}
+
+.aa-painel-cena .aa-painel-item.disp-amistoso {
+	--aa-disp: #4fc27d;
+}
+
+.aa-painel-cena .aa-painel-item.disp-secreto {
+	--aa-disp: #b06cf0;
+}
+
+.aa-painel-cena .aa-painel-retrato {
+	--aa-cor: var(--aa-disp);
+	border-radius: 6px;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.aa-painel-cena .aa-painel-retrato:hover {
+	transform: scale(1.08) rotate(-3deg);
+	box-shadow: 0 0 8px var(--aa-disp);
+}
+
+.aa-painel-cena .aa-painel-item.na-carta .aa-painel-retrato {
+	box-shadow: 0 0 0 2px var(--aa-ouro), 0 0 10px var(--aa-ouro);
+}
+
+.aa-painel-cena .aa-painel-item.oculto {
+	opacity: 0.6;
+}
+
+.aa-painel-cena .aa-cena-disp {
+	flex: 0 0 auto;
+	width: 8px;
+	height: 8px;
+	background: var(--aa-disp);
+	border-radius: 50%;
+}
+
+.aa-painel-cena .aa-cena-carta {
+	color: var(--aa-ouro);
+}
+
+.aa-painel-cena .aa-painel-linha > a:not(.aa-painel-nome) {
+	flex: 0 0 auto;
+	opacity: 0.8;
+}
+
+.aa-painel-cena .aa-painel-linha > a:not(.aa-painel-nome):hover {
+	opacity: 1;
+}
+
+.aa-painel-cena .aa-painel-item.oculto .aa-cena-ocultar {
+	color: var(--aa-ambar);
+}

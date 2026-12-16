@@ -43,6 +43,18 @@
 				"Nome": "Exibir o painel de ameaças",
 				"Dica": "Painel flutuante com vida, mana, ND, Defesa e condições das ameaças enquanto houver um combate em andamento."
 			},
+			"painelCena": {
+				"Nome": "Exibir o painel da cena",
+				"Dica": "Painel flutuante com os personagens do mestre (tokens sem jogador dono) na cena que está na tela, separado do painel de alunos. Clicar no retrato mostra a arte do personagem como uma carta no lado esquerdo da tela."
+			},
+			"cenaJogadores": {
+				"Nome": "Jogadores veem o painel da cena",
+				"Dica": "Mostra aos jogadores o painel da cena, só com nome e retrato dos personagens visíveis. Clicar no retrato mostra a carta só para quem clicou."
+			},
+			"cartaNoTurno": {
+				"Nome": "Carta de quem está na vez",
+				"Dica": "Durante o combate, a carta do combatente da vez (personagem do mestre ou de jogador) aparece no lado esquerdo da tela de todos e sai quando o turno passa. Combatentes ocultos só aparecem para o mestre."
+			},
 			"painelPlacar": {
 				"Nome": "Exibir o placar dos grêmios",
 				"Dica": "Painel flutuante pequeno, sempre visível, com uma bandeira por grêmio que se enche conforme o grêmio pontua."

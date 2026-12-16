@@ -13,6 +13,8 @@ import { PainelPlacarApp } from "./apps/painel-placar.mjs";
 import { PainelPlanoApp } from "./apps/painel-plano.mjs";
 import { PlanosApp } from "./apps/planos.mjs";
 import { PainelTesteApp } from "./apps/painel-teste.mjs";
+import { PainelCenaApp } from "./apps/painel-cena.mjs";
+import { CartaApp, dadosDoToken } from "./apps/carta.mjs";
 import { TesteEstendidoApp } from "./apps/teste-estendido.mjs";
 import { importarTestes } from "./teste-estendido.mjs";
 import { desafioParaTeste, exportarNota, lerDoVault, macroDoTeste, testeParaDesafio } from "./vault.mjs";
@@ -30,6 +32,8 @@ import { EditorNoMapa, Posicionador, alunoDoQuarto, atualizarCatalogo, ehQuarto,
 
 const atualizarPainelAlunos = foundry.utils.debounce(() => PainelAlunosApp.sincronizar(), 100);
 const atualizarPainelAmeacas = foundry.utils.debounce(() => PainelAmeacasApp.sincronizar(), 100);
+const atualizarPainelCena = foundry.utils.debounce(() => PainelCenaApp.sincronizar(), 100);
+const atualizarCartaDoTurno = foundry.utils.debounce(() => CartaApp.sincronizarTurno(), 50);
 const atualizarPainelPlacar = foundry.utils.debounce(() => PainelPlacarApp.sincronizar(), 100);
 const atualizarPlano = foundry.utils.debounce(() => {
 	aplicarTemaDoPlano();
@@ -82,6 +86,8 @@ Hooks.once("init", () => {
 		atualizarPainelPlacar();
 		atualizarPainelAlunos();
 		atualizarPainelAmeacas();
+		atualizarPainelCena();
+		atualizarCartaDoTurno();
 		if (game.ready) atualizarPlano();
 		QuartoApp.atualizarTodas();
 	});
@@ -101,6 +107,9 @@ Hooks.once("init", () => {
 		painelPlano: () => PainelPlanoApp.sincronizar(),
 		planos: (id) => PlanosApp.abrir(id),
 		painelTeste: () => PainelTesteApp.sincronizar(),
+		painelCena: () => PainelCenaApp.sincronizar(),
+		/* Carta de personagem: carta(token) mostra a todos (mestre) ou só para si; carta(null) tira. */
+		carta: (token) => (token ? (game.user.isGM ? CartaApp.mostrarATodos(token) : CartaApp.mostrar(dadosDoToken(token.document ?? token, "manual"))) : CartaApp.esconderDeTodos()),
 		testeEstendido: () => TesteEstendidoApp.abrir(),
 		/* Usada pelas macros das notas do Vault: cria ou atualiza (pelo título) o teste, guarda e mostra a todos. */
 		desafio: async (dados, { mostrar = true } = {}) => {
@@ -136,6 +145,7 @@ Hooks.once("ready", () => {
 	registrarSocket();
 	registrarSocketTransicao();
 	registrarSocketQuarto();
+	CartaApp.registrarSocket();
 	registrarGuardas();
 	migrarRegistroAntigo().then(() => sincronizarPermissoes());
 	cartasPendentes = totalNaoLidas();
@@ -145,12 +155,15 @@ Hooks.once("ready", () => {
 	aplicarTemaDoPlano();
 	PainelPlanoApp.sincronizar();
 	PainelTesteApp.sincronizar();
+	PainelCenaApp.sincronizar();
+	CartaApp.sincronizarTurno();
 });
 
 Hooks.on("updateActor", (actor, mudancas) => {
 	atualizarPainelAlunos();
 	if (foundry.utils.hasProperty(mudancas, `flags.${MODULO}`)) atualizarPainelPlacar();
 	atualizarPainelAmeacas();
+	atualizarPainelCena();
 	if ("name" in mudancas) CalendarioApp.atualizar();
 	if ("ownership" in mudancas && ehAluno(actor)) sincronizarPermissoes();
 	if (!foundry.utils.hasProperty(mudancas, `flags.${MODULO}`)) return;
@@ -205,8 +218,45 @@ for (const gancho of [
 	Hooks.on(gancho, atualizarPainelAmeacas);
 }
 
+/* Carta de quem está na vez: troca com o turno e sai quando o combate acaba. */
+for (const gancho of ["updateCombat", "deleteCombat", "combatStart", "updateCombatant", "deleteCombatant", "canvasReady"]) {
+	Hooks.on(gancho, atualizarCartaDoTurno);
+}
+
+/* Painel da cena: tokens entrando, saindo ou mudando na cena que está na tela. */
+for (const gancho of ["createToken", "updateToken", "deleteToken"]) {
+	Hooks.on(gancho, (token) => token.parent === canvas?.scene && atualizarPainelCena());
+}
+for (const gancho of ["canvasReady", "updateActorDelta", "createActor", "updateActor"]) {
+	Hooks.on(gancho, atualizarPainelCena);
+}
+/* O painel da cena destaca o personagem cuja carta está na tela. */
+Hooks.on(`${MODULO}.carta`, atualizarPainelCena);
+
 Hooks.on("updateToken", (token, mudancas) => {
 	if ("disposition" in mudancas || "name" in mudancas) atualizarPainelAmeacas();
+});
+
+/* HUD do token (botão direito): o mestre mostra ou tira a carta do personagem para todos. */
+Hooks.on("renderTokenHUD", (hud, html) => {
+	if (!game.user.isGM) return;
+	const raiz = html instanceof HTMLElement ? html : html?.[0];
+	const coluna = raiz?.querySelector(".col.left") ?? raiz?.querySelector(".col.right");
+	const token = hud.object?.document;
+	if (!coluna || !token?.actor || coluna.querySelector(".aa-hud-carta")) return;
+	const naTela = CartaApp.atual?.tokenId === token.id;
+	const botao = document.createElement("button");
+	botao.type = "button";
+	botao.className = `control-icon aa-hud-carta${naTela ? " active" : ""}`;
+	botao.dataset.tooltip = naTela ? "Tirar a carta da tela de todos" : "Mostrar a carta a todos";
+	botao.innerHTML = '<i class="fa-solid fa-id-badge"></i>';
+	botao.addEventListener("click", (ev) => {
+		ev.preventDefault();
+		ev.stopPropagation();
+		CartaApp.alternar(token);
+		hud.close?.();
+	});
+	coluna.append(botao);
 });
 
 Hooks.on("getActorSheetHeaderButtons", (sheet, botoes) => {

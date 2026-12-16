@@ -68,6 +68,27 @@ export function registrarConfiguracoes(CatalogoApp) {
 	painel("painelPlacar");
 	painel("painelPlano");
 	painel("painelTeste");
+	painel("painelCena");
+
+	game.settings.register(MODULO, "cenaJogadores", {
+		name: "ACADEMIA.Config.cenaJogadores.Nome",
+		hint: "ACADEMIA.Config.cenaJogadores.Dica",
+		scope: "world",
+		config: true,
+		type: Boolean,
+		default: false,
+		onChange: notificar
+	});
+
+	game.settings.register(MODULO, "cartaNoTurno", {
+		name: "ACADEMIA.Config.cartaNoTurno.Nome",
+		hint: "ACADEMIA.Config.cartaNoTurno.Dica",
+		scope: "world",
+		config: true,
+		type: Boolean,
+		default: true,
+		onChange: notificar
+	});
 
 	game.settings.register(MODULO, "temaPlano", {
 		name: "ACADEMIA.Config.temaPlano.Nome",

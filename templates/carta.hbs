@@ -1,0 +1,20 @@
+<div class="aa-painel-conteudo">
+	<header class="aa-painel-topo">
+		<img class="aa-carta-icone" src="{{img}}" alt="">
+		<strong>{{nome}}</strong>
+		<span class="aa-painel-acoes">
+			<a data-action="minimizar" data-tooltip="{{#if minimizado}}Mostrar a carta{{else}}Minimizar a carta{{/if}}"><i class="fa-solid {{#if minimizado}}fa-window-maximize{{else}}fa-window-minimize{{/if}}"></i></a>
+			{{#unless minimizado}}<a data-action="fecharCarta" data-tooltip="{{#if gm}}Tirar a carta da tela de todos{{else}}Fechar a carta{{/if}}"><i class="fa-solid fa-xmark"></i></a>{{/unless}}
+		</span>
+	</header>
+	<div class="aa-carta" role="img" aria-label="{{nome}} ({{disposicaoNome}})" data-action="minimizar" data-tooltip="Clique para minimizar" data-tooltip-direction="RIGHT">
+		<div class="aa-carta-miolo">
+			<div class="aa-carta-face aa-carta-frente">
+				<img class="aa-carta-arte" src="{{img}}" alt="">
+				{{#if turno}}<span class="aa-carta-selo"><i class="fa-solid fa-play"></i> Na vez</span>{{/if}}
+				<span class="aa-carta-nome">{{nome}}</span>
+			</div>
+			<div class="aa-carta-face aa-carta-verso"><i class="fa-solid fa-hat-wizard" aria-hidden="true"></i></div>
+		</div>
+	</div>
+</div>

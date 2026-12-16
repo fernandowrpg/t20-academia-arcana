@@ -1,0 +1,40 @@
+<div class="aa-painel-conteudo">
+	<header class="aa-painel-topo">
+		<i class="fa-solid fa-masks-theater"></i>
+		<strong>Na cena</strong>
+		<span class="aa-painel-rodada" data-tooltip="Cena na tela">{{cena}}</span>
+		<span class="aa-painel-acoes">
+			{{#if gm}}{{#unless minimizado}}<a data-action="recolher" data-tooltip="{{#if recolhido}}Mostrar a vida{{else}}Mostrar só os nomes{{/if}}"><i class="fa-solid {{#if recolhido}}fa-chevron-down{{else}}fa-chevron-up{{/if}}"></i></a>{{/unless}}{{/if}}
+			<a data-action="minimizar" data-tooltip="{{#if minimizado}}Mostrar o painel{{else}}Minimizar o painel{{/if}}"><i class="fa-solid {{#if minimizado}}fa-window-maximize{{else}}fa-window-minimize{{/if}}"></i></a>
+		</span>
+	</header>
+	<ul class="aa-painel-lista">
+		{{#each personagens}}
+		<li class="aa-painel-item disp-{{disposicao}} {{#if oculto}}oculto{{/if}} {{#if naCarta}}na-carta{{/if}}" data-token="{{id}}">
+			<img class="aa-painel-retrato" src="{{img}}" alt="" data-action="carta" data-tooltip="{{#if naCarta}}Tirar a carta da tela{{else if @root.gm}}Mostrar a carta a todos{{else}}Ver a carta{{/if}}">
+			<div class="aa-painel-corpo">
+				<div class="aa-painel-linha">
+					<a class="aa-painel-nome" data-action="focar" data-tooltip="Centralizar no token">{{nome}}</a>
+					{{#if @root.gm}}<span class="aa-cena-disp" data-tooltip="{{disposicaoNome}}"></span>{{/if}}
+					{{#if naCarta}}<i class="fa-solid fa-id-badge aa-cena-carta" data-tooltip="Carta na tela"></i>{{/if}}
+					{{#if @root.gm}}
+					<a class="aa-cena-ocultar" data-action="ocultar" data-tooltip="{{#if oculto}}Revelar aos jogadores{{else}}Ocultar dos jogadores{{/if}}"><i class="fa-solid {{#if oculto}}fa-eye-slash{{else}}fa-eye{{/if}}"></i></a>
+					{{#if ficha}}<a data-action="abrirFicha" data-tooltip="Abrir a ficha"><i class="fa-solid fa-file-lines"></i></a>{{/if}}
+					{{/if}}
+				</div>
+				{{#each barras}}
+				<div class="aa-painel-detalhe aa-barra aa-barra-{{tipo}} faixa-{{faixa}}" data-tooltip="{{dica}}">
+					<span class="aa-barra-rotulo">{{rotulo}}</span>
+					<span class="aa-barra-trilho"><span class="aa-barra-nivel" style="width: {{pct}}%"></span></span>
+					<span class="aa-barra-valor">{{texto}}</span>
+				</div>
+				{{/each}}
+			</div>
+		</li>
+		{{/each}}
+	</ul>
+	<footer class="aa-painel-rodape">
+		<span><i class="fa-solid fa-user-group"></i> {{total}} personagem(ns)</span>
+		{{#if gm}}<span>Retrato: carta para todos</span>{{/if}}
+	</footer>
+</div>

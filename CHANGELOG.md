@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.26.0
+
+- **Painel da cena**: os personagens do mestre (tokens com ficha e sem jogador dono) na cena que está na tela, separados do painel de alunos. Mostra a disposição e, para o mestre, a vida, o botão de ocultar ou revelar o token e o de abrir a ficha. Clicar no nome centraliza o token. Por padrão só o mestre vê; a opção *Jogadores veem o painel da cena* libera nome e retrato dos personagens visíveis.
+- **Carta de personagem**: clicar no retrato no painel da cena (ou no botão novo do HUD do token) mostra a arte do personagem como uma carta no lado esquerdo da tela de todos, entrando de costas e virando para a frente. A carta segue o tema do plano atual, a borda muda com a disposição do token (hostil, neutro, amistoso, secreto), e ela minimiza num ícone redondo com a arte, como os outros painéis.
+- No combate, a carta de quem está na vez (personagem do mestre ou de jogador) aparece sozinha com o selo *Na vez* e sai quando o turno passa (opção *Carta de quem está na vez*, ligada por padrão).
+
 ## 1.25.2
 
 - Dormitórios: clicar num móvel ou quadro no mapa tira o foco do chat, para Delete e Esc funcionarem na peça selecionada (antes, se o cursor estivesse no chat, as teclas iam para o campo de texto).
