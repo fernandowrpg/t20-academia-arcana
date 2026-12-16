@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador de testes estendidos</title>
+<meta name="claude:search" content="Editor para montar testes estendidos e perigos complexos de Tormenta20 e copiá-los no formato do importador do módulo Academia Arcana do Foundry. O mestre preenche ações, perícias, CDs, trilhas, eventos e resultados, e a página mostra a macro pronta, a nota de Markdown e a chance da turma em cada teste. Visual de pergaminho com botões roxos, como o painel do Foundry.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#efe2c4,#17121f);--card:light-dark(#f8efd9,#221a2e);--ink:light-dark(#2a2018,#efe4cf);--mut:light-dark(#6e5d48,#b3a58f);
+--line:light-dark(#d4c19a,#3a2f4a);--roxo:light-dark(#43307a,#8f78d8);--roxo-esc:light-dark(#2e2058,#2e2058);--ouro:light-dark(#b07d16,#e0b34c);
+--bom:light-dark(#2f7a3c,#6fcf7f);--mal:light-dark(#a3261c,#ff8a7a);--campo:light-dark(#fffaf0,#2b2238)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Alegreya SC",Georgia,serif;line-height:1.05;margin:0;color:var(--roxo)}
+h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:22px;margin-bottom:10px}h3{font-size:17px}
+header{background:var(--roxo-esc);color:#f3e6c8;padding:22px 16px 18px}
+header .in,main{max-width:1240px;margin:0 auto}
+header h1{color:#f3e6c8}header p{margin:6px 0 14px;color:#d9cbe9;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{font:600 15px "Alegreya Sans",sans-serif;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid #1d1440;background:var(--roxo);color:#fff;cursor:pointer}
+header button{background:#5a43a0;border-color:#8a73d0}
+button.alt{background:transparent;color:var(--roxo);border-color:var(--line)}
+button.mini{min-height:36px;padding:4px 10px;font-size:14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;padding:22px 16px 60px}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:700;font-size:15px;margin:10px 0 4px}
+small,.hint{color:var(--mut);font-size:13.5px;font-weight:400}
+input,textarea,select{width:100%;font:16px "Alegreya Sans",sans-serif;color:var(--ink);background:var(--campo);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px}
+textarea{min-height:76px;resize:vertical;line-height:1.4}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--roxo)}
+.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.tipo{display:flex;gap:0;border:1px solid var(--roxo);border-radius:8px;overflow:hidden;width:max-content;max-width:100%}
+.tipo button{border:0;border-radius:0;background:transparent;color:var(--roxo)}
+.tipo button[aria-pressed=true]{background:var(--roxo);color:#fff}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;margin-top:12px}
+.lista{display:grid;gap:10px}
+.item{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--campo);display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto}
+.item .campos{display:grid;gap:8px;grid-template-columns:minmax(0,2fr) minmax(0,2fr) 88px}
+.item.trilha .campos{grid-template-columns:minmax(0,1.3fr) 80px minmax(0,2fr)}
+.item.marc .campos,.item.txt .campos{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.item.txt .campos{grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){.item .campos,.item.trilha .campos,.item.marc .campos{grid-template-columns:minmax(0,1fr)}}
+.item .x{align-self:start;background:transparent;color:var(--mal);border-color:var(--line);min-height:40px;width:40px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;grid-column:1/-1}
+.chip{font-size:13.5px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:30px;font-weight:500}
+.chip b{font-weight:700}.chip.ok{border-color:var(--bom)}.chip.ruim{border-color:var(--mal);color:var(--mal)}
+.cdq{display:flex;gap:4px;flex-wrap:wrap}.cdq button{min-height:30px;padding:2px 8px;font-size:13px;background:transparent;color:var(--roxo);border-color:var(--line)}
+.lado{position:sticky;top:12px;align-self:start}
+@media(max-width:980px){.lado{position:static}}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{background:transparent;color:var(--roxo);border-color:var(--line)}
+.tabs button[aria-selected=true]{background:var(--roxo);color:#fff}
+pre{background:#1b1430;color:#eadff7;border-radius:8px;padding:12px;font:13.5px/1.45 ui-monospace,Consolas,monospace;max-height:52vh;margin:0;white-space:pre}
+.passo{margin:10px 0 0;padding-left:20px;color:var(--mut);font-size:14.5px}
+.aviso{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.aviso li{padding:8px 10px;border-radius:6px;border-left:4px solid var(--ouro);background:var(--campo);font-size:15px}
+.aviso li.mal{border-color:var(--mal)}.aviso li.bom{border-color:var(--bom)}
+.chance{font:700 40px/1 "Alegreya SC",serif;color:var(--roxo)}
+.barra{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 2px}.barra i{display:block;height:100%;background:var(--ouro)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--bom)}.ruim{color:var(--mal)}
+details summary{cursor:pointer;font-weight:700;color:var(--roxo);min-height:32px}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(640px,94vw);padding:18px}
+dialog::backdrop{background:#0008}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--roxo-esc);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.gr{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Gerador de testes estendidos</h1>
+<p>Monte o teste aqui e cole a macro em <b>Teste Estendido › Importar</b> no Foundry, ou numa macro do tipo Script. Também sai a nota pronta para o Vault.</p>
+<div class="bar">
+<button id="novoE">Novo teste estendido</button>
+<button id="novoC">Novo perigo complexo</button>
+<button id="exE">Exemplo: A Rua que Andou</button>
+<button id="exC">Exemplo de perigo complexo</button>
+<button id="abrir">Carregar macro ou nota</button>
+<button id="rasc">Rascunhos</button>
+</div>
+</div></header>
+
+<main>
+<div>
+<section class="card">
+<h2>O teste</h2>
+<div class="tipo" role="group" aria-label="Tipo">
+<button id="tE" data-tipo="estendido">Teste estendido</button>
+<button id="tC" data-tipo="complexo">Perigo complexo</button>
+</div>
+<label for="nome">Título <small>(o importador troca um teste guardado com o mesmo título)</small></label>
+<input id="nome" data-k="nome" placeholder="A Busca pelos Espíritos da Magia">
+<label for="descricao">O que está em jogo <small>(uma frase; todos veem)</small></label>
+<input id="descricao" data-k="descricao">
+<label for="intervalo">Cada teste representa</label>
+<input id="intervalo" data-k="intervalo" placeholder="1 rodada">
+</section>
+
+<section class="card">
+<h2>CD e tamanho</h2>
+<div class="row">
+<div><label for="nd">ND do desafio <small>(sugere CDs)</small></label><select id="nd"></select></div>
+<div><label for="plano">Plano <small>(CD do plano = 18 + nível)</small></label><select id="plano"></select></div>
+<div><label for="cd">CD do teste <small>(vazio: CD do plano)</small></label><input id="cd" data-k="cd" type="number" inputmode="numeric" min="0" max="99"></div>
+</div>
+<div class="cdq" id="cdSug" style="margin-top:8px"></div>
+<label class="chk"><input type="checkbox" id="cdOculta" data-k="cdOculta"> Esconder a CD dos jogadores</label>
+<div id="blocoE">
+<div class="row">
+<div><label for="sucessos">Sucessos necessários</label><input id="sucessos" data-k="sucessos" type="number" min="1" max="10"></div>
+<div><label for="falhas">Falhas que encerram</label><input id="falhas" data-k="falhas" type="number" min="1" max="10"></div>
+</div>
+<div class="cdq" style="margin-top:8px" id="tam"></div>
+</div>
+<div id="blocoC">
+<label for="rodadas">Rodadas <small>(0: sem limite, máximo 20)</small></label><input id="rodadas" data-k="rodadas" type="number" min="0" max="20">
+</div>
+</section>
+
+<section class="card">
+<h2>Perícias</h2>
+<div class="row">
+<div><label for="principais">Perícias principais</label><input id="principais" data-k="principais"></div>
+<div><label for="alternativas">Perícias alternativas (CD +5)</label><input id="alternativas" data-k="alternativas"></div>
+</div>
+<button class="alt mini" id="doAcoes" style="margin-top:8px">Preencher as principais a partir das ações</button>
+</section>
+
+<section class="card">
+<h2>Ações / abordagens</h2>
+<p class="hint" style="margin-top:0">Separe perícias com vírgula, barra ou “ou”. CD vazia usa a CD do teste. Perícias com contorno vermelho não existem na ficha e não ganham botão de rolar no painel.</p>
+<div class="lista" id="acoes"></div>
+<div class="bar" style="margin-top:10px"><button class="alt mini" id="addAcao">+ Ação</button><button class="alt mini" id="addAjuda">+ Ajudar</button></div>
+</section>
+
+<section class="card" id="cardTrilhas">
+<h2>Trilhas e marcadores</h2>
+<p class="hint" style="margin-top:0">Trilha: contador com meta; a primeira a completar é anunciada no chat. Marcador: contador livre.</p>
+<h3>Trilhas</h3>
+<div class="lista" id="trilhas" style="margin-top:8px"></div>
+<button class="alt mini" id="addTrilha" style="margin-top:8px">+ Trilha</button>
+<h3 style="margin-top:16px">Marcadores</h3>
+<div class="lista" id="marcadores" style="margin-top:8px"></div>
+<button class="alt mini" id="addMarc" style="margin-top:8px">+ Marcador</button>
+</section>
+
+<section class="card">
+<h2>Regras e eventos</h2>
+<h3>Regras especiais</h3>
+<div class="lista" id="regras" style="margin-top:8px"></div>
+<button class="alt mini" id="addRegra" style="margin-top:8px">+ Regra</button>
+<h3 style="margin-top:16px">Eventos por falha</h3>
+<div class="lista" id="eventos" style="margin-top:8px"></div>
+<button class="alt mini" id="addEvento" style="margin-top:8px">+ Evento</button>
+<p class="hint">Aceita **negrito** e *itálico*, como no painel.</p>
+</section>
+
+<section class="card">
+<h2>Resultado</h2>
+<label for="rTotal">Sucesso total</label><textarea id="rTotal" data-k="r.total" rows="2"></textarea>
+<label for="rParcial">Sucesso parcial <small id="parcialHint"></small></label><textarea id="rParcial" data-k="r.parcial" rows="2"></textarea>
+<label for="rFracasso">Fracasso</label><textarea id="rFracasso" data-k="r.fracasso" rows="2"></textarea>
+<label for="notas">Notas do mestre <small>(só o mestre vê)</small></label><textarea id="notas" data-k="notas" rows="3"></textarea>
+</section>
+</div>
+
+<div class="lado">
+<section class="card">
+<div class="tabs" role="tablist">
+<button role="tab" id="abaM" aria-selected="true">Macro para importar</button>
+<button role="tab" id="abaN" aria-selected="false">Nota do Vault (.md)</button>
+</div>
+<pre id="saida"></pre>
+<div class="bar" style="margin-top:10px"><button id="copiar">Copiar</button><button class="alt" id="guardar">Guardar rascunho</button></div>
+<ol class="passo" id="passos"></ol>
+</section>
+
+<section class="card">
+<h2>Revisão</h2>
+<div id="resumo"></div>
+<ul class="aviso" id="avisos" style="margin-top:10px"></ul>
+</section>
+
+<section class="card">
+<h2>Chance da turma por ação</h2>
+<div class="scroll"><table id="chances"></table></div>
+<p class="hint">d20 + bônus da ficha contra a CD de cada ação. 1 natural sempre falha, 20 natural sempre passa.</p>
+<details id="detTurma"><summary>Bônus da turma</summary>
+<p class="hint">Uma linha por aluno: <code>Nome | Perícia valor, Perícia valor…</code>. Para trazer do Foundry, copie a macro abaixo, cole numa macro do tipo Script e execute com os tokens da turma selecionados (sem seleção, usa os personagens dos jogadores). Ela copia o texto; cole aqui.</p>
+<label for="turma">Turma</label>
+<textarea id="turma" rows="5" placeholder="Aluna | Misticismo 9, Percepção 5, Enganação 4"></textarea>
+<button class="alt mini" id="macroTurma" style="margin-top:8px">Copiar macro que lê a turma</button>
+</details>
+</section>
+</div>
+</main>
+
+<dialog id="dlgAbrir">
+<h2>Carregar macro ou nota</h2>
+<p class="hint">Cole a macro (<code>api.desafio({…})</code>), o JSON ou a nota do Vault com o bloco <code>```js</code>. Também dá para escolher o arquivo .md.</p>
+<textarea id="colar" rows="10"></textarea>
+<input type="file" id="arq" accept=".md,.json,.txt" style="margin-top:8px">
+<p class="ruim" id="erroAbrir"></p>
+<div class="bar"><button id="okAbrir">Carregar</button><button class="alt" id="fechaAbrir">Cancelar</button></div>
+</dialog>
+
+<dialog id="dlgRasc">
+<h2>Rascunhos</h2>
+<p class="hint">Ficam só neste navegador.</p>
+<div id="listaRasc" class="lista"></div>
+<div class="bar" style="margin-top:12px"><button class="alt" id="fechaRasc">Fechar</button></div>
+</dialog>
+
+<dialog id="dlgConf">
+<p id="confTxt"></p>
+<div class="bar"><button id="confSim">Sim</button><button class="alt" id="confNao">Cancelar</button></div>
+</dialog>
+
+<footer style="max-width:1240px;margin:0 auto;padding:0 16px 40px;color:var(--mut);font-size:14px">Parte do módulo <a href="https://github.com/fernandowrpg/t20-academia-arcana" style="color:var(--roxo)">Academia Arcana para Tormenta20</a> no Foundry VTT. O texto que você monta fica só neste navegador.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const MODULO = "t20-academia-arcana";
+const PERICIAS = ["Acrobacia","Adestramento","Atletismo","Atuação","Cavalgar","Conhecimento","Cura","Diplomacia","Enganação","Fortitude","Furtividade","Guerra","Iniciativa","Intimidação","Intuição","Investigação","Jogatina","Ladinagem","Luta","Misticismo","Nobreza","Ofício","Percepção","Pilotagem","Pontaria","Reflexos","Religião","Sobrevivência","Vontade"];
+const PLANOS = [["Magika",2],["Ordine",3],["Al-Gazara",3],["Solaris",4],["Sombria",5],["Vitalia",5],["Pelágia",6],["Arbória",7],["Chacina",8],["Terápolis",8],["Sora",9],["Serena",10],["Odisseia",10],["Drashantyr",11],["Venomia",12],["Ramknal",13],["Thworakkar",14],["Werra",15],["Shand'krar",16],["Pyra",17]];
+// ND: [rótulo, fácil, média, difícil, Ascensão]
+const NDS = [["1/4",7,12,17,18],["1/2",8,13,18,18],["1",9,14,19,19],["2",11,16,21,20],["3",12,17,22,21],["4",13,18,23,22],["5",15,20,25,23],["6",17,22,27,24],["7",19,24,29,25],["8",21,26,31,26],["9",23,28,33,27],["10",25,30,35,28],["11",26,31,36,29],["12",28,33,38,30],["13",30,35,40,31],["14",33,38,43,32],["15",35,40,45,33],["16",37,42,47,34],["17",39,44,49,35],["18",42,47,52,36],["19",42,47,52,37],["20",44,49,54,38]];
+const TAMANHOS = [["Fácil",3,3],["Médio",5,3],["Difícil",6,3],["Clímax",7,3]];
+const MACRO_TURMA = `// Academia Arcana: copia os bônus de perícia da turma para o gerador de testes estendidos.
+const nomes = {${["acro:Acrobacia","ades:Adestramento","atle:Atletismo","atua:Atuação","cava:Cavalgar","conh:Conhecimento","cura:Cura","dipl:Diplomacia","enga:Enganação","fort:Fortitude","furt:Furtividade","guer:Guerra","inic:Iniciativa","inti:Intimidação","intu:Intuição","inve:Investigação","joga:Jogatina","ladi:Ladinagem","luta:Luta","mist:Misticismo","nobr:Nobreza","perc:Percepção","pilo:Pilotagem","pont:Pontaria","refl:Reflexos","reli:Religião","sobr:Sobrevivência","vont:Vontade"].map((x) => { const [k, v] = x.split(":"); return `${k}: "${v}"`; }).join(", ")}};
+const sel = canvas?.tokens?.controlled.map((t) => t.actor).filter(Boolean) ?? [];
+const atores = sel.length ? sel : game.users.filter((u) => !u.isGM && u.character).map((u) => u.character);
+const texto = [...new Set(atores)].map((a) => a.name + " | " + Object.entries(a.system?.pericias ?? {}).map(([k, p]) => \`\${nomes[k] ?? p.label ?? k} \${p.value ?? 0}\`).join(", ")).join("\\n");
+if (!texto) ui.notifications.warn("Selecione os tokens da turma ou defina os personagens dos jogadores.");
+else { await game.clipboard.copyPlainText(texto); ui.notifications.info(\`Bônus de \${atores.length} personagem(ns) copiados. Cole no gerador.\`); }`;
+const CHAVES = ["acro","ades","atle","atua","cava","conh","cura","dipl","enga","fort","furt","guer","inic","inti","intu","inve","joga","ladi","luta","mist","nobr","perc","pilo","pont","refl","reli","sobr","vont"];
+const NOMES_CH = ["Acrobacia","Adestramento","Atletismo","Atuação","Cavalgar","Conhecimento","Cura","Diplomacia","Enganação","Fortitude","Furtividade","Guerra","Iniciativa","Intimidação","Intuição","Investigação","Jogatina","Ladinagem","Luta","Misticismo","Nobreza","Percepção","Pilotagem","Pontaria","Reflexos","Religião","Sobrevivência","Vontade"];
+const OFICIOS = ["Alfaiate","Alquimista","Armeiro","Artesão","Cozinheiro","Engenhoqueiro"];
+
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tx = (v) => (v === undefined || v === null ? "" : String(v).trim());
+const sem = (s) => tx(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const periciasDoTexto = (t) => String(t ?? "").replace(/<[^>]+>|\*+/g, "").split(/\s*(?:,|\/|\bou\b)\s*/i).map((p) => p.trim()).filter(Boolean);
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+const AJUDAR = { nome: "Ajudar (justificada): dá +2 no próximo teste; não conta como sucesso", pericias: "Qualquer perícia", cd: 10 };
+function emBranco(tipo = "estendido") {
+	return { tipo, nome: "", descricao: "", intervalo: tipo === "complexo" ? "1 rodada" : "1 rodada", cd: "", cdOculta: false, sucessos: 4, falhas: 3, rodadas: tipo === "complexo" ? 4 : 0,
+		principais: "", alternativas: "", acoes: [{ ...AJUDAR }], trilhas: tipo === "complexo" ? [{ nome: "", meta: 3, dica: "" }] : [], marcadores: [], regras: [], eventos: [],
+		r: { total: "", parcial: "", fracasso: "" }, notas: "", nd: "2", plano: "Magika" };
+}
+const EX_E = { ...emBranco(), nome: "A Rua que Andou", descricao: "Chegar à Akademia antes que a Cidade de Magika mude de ideia sobre onde ela fica.", cd: 22, intervalo: "alguns minutos caminhando pela cidade",
+	principais: "Misticismo, Percepção, Investigação", alternativas: "Conhecimento",
+	acoes: [{ nome: "Ler o feitiço da rua", pericias: "Misticismo", cd: 22 }, { nome: "Achar as placas que piscam", pericias: "Percepção", cd: 22 }, { nome: "Mapear o padrão dos bairros", pericias: "Investigação ou Conhecimento", cd: 20 },
+		{ nome: "Segurar a esquina: ancorar o caminho (1× na cena)", pericias: "Atletismo", cd: 18 }, { nome: "Enganar a rua, fingindo ir a outro lugar (1× na cena)", pericias: "Enganação", cd: 18 }, { ...AJUDAR }],
+	regras: ["A cada rodada um aluno faz o teste principal; os outros podem **ajudar** com perícias diferentes entre si.", "**Mesma perícia em duas rodadas seguidas:** +5 na CD (a rua \"aprende\" o truque)."],
+	eventos: ["**Bairro das Torres Tímidas:** quem fez o teste fica *desprevenido* na próxima cena de combate.", "**Mercado dos Desejos em Lâminas:** a turma vai direto ao mercado e depois volta ao teste.", "**Fracasso:** chegam atrasados; o primeiro aluno a falar com o examinador sofre –2."],
+	r: { total: "Chegam à Akademia com tempo de sobra e +2 no primeiro teste social da cena seguinte.", parcial: "Chegam a tempo, mas cansados e desarrumados.", fracasso: "Chegam atrasados; veja o terceiro evento." }, nd: "4", plano: "Magika" };
+const EX_C = { ...emBranco("complexo"), nome: "O Corredor que Julga", descricao: "Atravessar o corredor de mármore de Ordine antes que o tribunal feche as portas.", cd: 21, rodadas: 4, intervalo: "1 rodada (alguns minutos de corredor)",
+	principais: "Nobreza, Religião, Diplomacia", alternativas: "Conhecimento, Intuição",
+	acoes: [{ nome: "Citar o código de Khalmyr para abrir a porta", pericias: "Religião ou Nobreza", cd: 21 }, { nome: "Convencer o oficial de justiça", pericias: "Diplomacia", cd: 19 },
+		{ nome: "Apresentar um falso salvo-conduto", pericias: "Enganação", cd: 18 }, { nome: "Empurrar a grade de bronze", pericias: "Atletismo", cd: 20 }, { ...AJUDAR }],
+	trilhas: [{ nome: "Portas abertas", meta: 4, dica: "Religião, Nobreza ou Atletismo avançam." }, { nome: "Processo arquivado", meta: 3, dica: "Diplomacia ou Enganação avançam." }],
+	marcadores: [{ nome: "Infrações", dica: "Cada falha soma 1; com 3, a turma é julgada como almas." }],
+	regras: ["Em Ordine, todo d20 vale **10**."], eventos: ["Um oficial exige os nomes completos de todos.", "A porta se fecha: –1 em *Portas abertas*."],
+	r: { total: "Chegam ao tribunal com o processo arquivado.", parcial: "Chegam, mas com uma infração anotada.", fracasso: "São julgados como almas: cena de tribunal." }, nd: "3", plano: "Ordine" };
+
+let S = store.get("teg:atual", null) || emBranco();
+let aba = "macro";
+let turma = store.get("teg:turma-texto", "");
+
+/* ---------- saída: mesmo formato do módulo ---------- */
+function numOuNada(v) { const s = tx(v); if (s === "") return null; const n = Math.round(Number(s)); return Number.isFinite(n) ? n : null; }
+function desafio() {
+	const d = { nome: tx(S.nome), tipo: S.tipo };
+	const cd = numOuNada(S.cd); if (cd !== null) d.cd = cd;
+	if (S.cdOculta) d.cdOculta = true;
+	if (S.tipo === "estendido") Object.assign(d, { sucessos: numOuNada(S.sucessos) || 4, falhas: numOuNada(S.falhas) || 3 });
+	const rod = numOuNada(S.rodadas); if (S.tipo === "complexo" && rod) d.rodadas = rod;
+	if (tx(S.intervalo)) d.intervalo = tx(S.intervalo);
+	if (tx(S.descricao)) d.descricao = tx(S.descricao);
+	if (tx(S.principais)) d.principais = tx(S.principais);
+	if (tx(S.alternativas)) d.alternativas = tx(S.alternativas);
+	const acoes = S.acoes.filter((a) => tx(a.nome) || tx(a.pericias)).map((a) => { const o = { nome: tx(a.nome) || tx(a.pericias), pericias: periciasDoTexto(a.pericias) }; const c = numOuNada(a.cd); if (c !== null) o.cd = c; return o; });
+	if (acoes.length) d.acoes = acoes;
+	if (S.tipo === "complexo") {
+		const tr = S.trilhas.filter((t) => tx(t.nome)).map((t) => { const o = { nome: tx(t.nome), meta: Math.max(1, Math.min(20, numOuNada(t.meta) || 3)) }; if (tx(t.dica)) o.dica = tx(t.dica); return o; });
+		const mk = S.marcadores.filter((m) => tx(m.nome)).map((m) => (tx(m.dica) ? { nome: tx(m.nome), dica: tx(m.dica) } : tx(m.nome)));
+		if (tr.length) d.trilhas = tr; if (mk.length) d.marcadores = mk;
+	}
+	const rg = S.regras.map(tx).filter(Boolean), ev = S.eventos.map(tx).filter(Boolean);
+	if (rg.length) d.regras = rg; if (ev.length) d.eventos = ev;
+	const res = Object.fromEntries(["total", "parcial", "fracasso"].filter((k) => tx(S.r[k])).map((k) => [k, tx(S.r[k])]));
+	if (Object.keys(res).length) d.resultados = res;
+	if (tx(S.notas)) d.notas = tx(S.notas);
+	return d;
+}
+function jsonLegivel(obj) {
+	return `{\n${Object.entries(obj).map(([k, v]) => Array.isArray(v) && v.length ? `\t${JSON.stringify(k)}: [\n${v.map((x) => `\t\t${JSON.stringify(x)}`).join(",\n")}\n\t]` : `\t${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(",\n")}\n}`;
+}
+function macro() {
+	return ["// Macro do Foundry (módulo Academia Arcana): cola numa macro do tipo Script e executa.", "// Cria ou atualiza o teste estendido (pelo nome), guarda na lista e mostra o painel a todos.", `game.modules.get("${MODULO}")?.api.desafio(${jsonLegivel(desafio())});`].join("\n");
+}
+function nota() {
+	const d = desafio(), c = S.tipo === "complexo", cd = d.cd ?? "";
+	const meta = c ? (d.rodadas ? `**${d.rodadas} rodadas**` : "**sem limite de rodadas**") : `**${d.sucessos} sucessos antes de ${d.falhas} falhas**`;
+	const L = ["---", "cssclasses:", "  - t20-livro", `tipo_nota: ${c ? "perigo-complexo" : "teste-estendido"}`, "sistema: Tormenta20", `cd: ${cd}`, `sucessos_necessarios: ${d.sucessos ?? 4}`, `falhas_limite: ${d.falhas ?? 3}`, `intervalo: "${(d.intervalo ?? "").replace(/"/g, "'")}"`, "tags:", `  - t20/${c ? "perigo/complexo" : "teste-estendido"}`, "---", `# ${d.nome || "Teste estendido"}`, "", `> [!t20-teste] ${c ? "Perigo complexo" : "Teste Estendido"} — CD ${d.cd ?? "do plano"} · ${meta}`];
+	if (d.principais) L.push(`> **Perícias principais:** ${d.principais}`);
+	if (d.alternativas) L.push(`> **Perícias alternativas (CD +5):** ${d.alternativas}`);
+	if (d.intervalo) L.push(`> **Cada teste representa:** ${d.intervalo}`);
+	L.push(""); if (d.descricao) L.push(`*${d.descricao}*`, "");
+	if (d.acoes) { L.push("## Abordagens", "", "| Perícia | CD | Descrição da abordagem |", "| --- | --- | --- |"); for (const a of d.acoes) L.push(`| ${a.pericias.join(" ou ") || "Qualquer perícia"} | ${a.cd ?? cd} | ${a.nome} |`); L.push(""); }
+	if (d.regras) L.push("## Regras especiais", "", ...d.regras.map((r) => `- ${r}`), "");
+	if (c && (d.trilhas || d.marcadores)) { L.push("## Trilhas e marcadores", ""); for (const t of d.trilhas ?? []) L.push(`- **${t.nome}:** meta ${t.meta}${t.dica ? `. ${t.dica}` : ""}`); for (const m of d.marcadores ?? []) { const o = typeof m === "string" ? { nome: m } : m; L.push(`- **${o.nome}** (marcador)${o.dica ? `: ${o.dica}` : ""}`); } L.push(""); }
+	if (!c) L.push("## Progresso", "", "| Sucessos | Falhas |", "| --- | --- |", `| ${"☐ ".repeat(d.sucessos).trim()} | ${"☐ ".repeat(d.falhas).trim()} |`, "");
+	if (d.eventos) L.push("## Eventos por falha", "", ...d.eventos.map((e, i) => `${i + 1}. ${e}`), "");
+	if (d.resultados) L.push("## Resultado", "", `- **Sucesso total:** ${d.resultados.total ?? ""}`, `- **Sucesso parcial (venceu com ${Math.max(0, (d.falhas ?? 3) - 1)} falhas):** ${d.resultados.parcial ?? ""}`, `- **Fracasso:** ${d.resultados.fracasso ?? ""}`, "");
+	if (d.notas) L.push("## Notas do mestre", "", d.notas, "");
+	L.push("## Macro do Foundry", "", "Copie o bloco abaixo pelo botão no canto (modo de leitura), cole numa macro do tipo **Script** e execute. Ou importe esta nota pelo editor do teste estendido do módulo *Academia Arcana*.", "", "```js", macro(), "```", "");
+	return L.join("\n");
+}
+
+/* ---------- leitura de macro / JSON / nota ---------- */
+function jsonDe(bruto) {
+	const blocos = [...bruto.matchAll(/```(?:js|javascript)[^\n]*\n([\s\S]*?)```/g)].map((m) => m[1]);
+	const fonte = blocos.find((b) => b.includes("api.desafio(")) ?? bruto;
+	const i = fonte.indexOf("api.desafio(");
+	const abre = fonte.indexOf(i >= 0 ? "{" : "{", Math.max(0, i)), fecha = fonte.lastIndexOf("}");
+	if (abre < 0 || fecha <= abre) throw new Error("não achei o bloco { … } da macro");
+	return JSON.parse(fonte.slice(abre, fecha + 1));
+}
+function deDesafio(d) {
+	if (Array.isArray(d)) d = d[d.length - 1];
+	const tipo = d.tipo === "complexo" || (!d.tipo && (d.rodadas || d.trilhas?.length)) ? "complexo" : "estendido";
+	const s = emBranco(tipo);
+	if (d.titulo !== undefined) { // campos do próprio teste
+		Object.assign(s, { nome: d.titulo, descricao: d.contexto ?? "", intervalo: d.intervalo ?? "", cd: d.cd ?? "", cdOculta: !!d.cdOculta, sucessos: d.sucessosNecessarios ?? 4, falhas: d.falhasLimite ?? 3, rodadas: d.rodadas ?? 0,
+			principais: d.principais ?? "", alternativas: d.alternativas ?? "", notas: d.segredo ?? "", r: { total: d.total ?? "", parcial: d.parcial ?? "", fracasso: d.fracasso ?? "" },
+			acoes: String(d.abordagens ?? "").split(/\r?\n/).filter((l) => l.trim()).map((l) => { const [p = "", c = "", ...r] = l.split("|").map((x) => x.trim()); return { pericias: p, cd: c, nome: r.join(" | ") }; }),
+			trilhas: String(d.trilhas ?? "").split(/\r?\n/).filter((l) => l.trim()).map((l) => { const [n = "", m = "", ...r] = l.split("|").map((x) => x.trim()); return { nome: n, meta: m || 3, dica: r.join(" | ") }; }),
+			marcadores: String(d.marcadores ?? "").split(/\r?\n/).filter((l) => l.trim()).map((l) => { const [n = "", ...r] = l.split("|").map((x) => x.trim()); return { nome: n, dica: r.join(" | ") }; }),
+			regras: String(d.regras ?? "").split(/\r?\n/).filter((l) => l.trim()), eventos: String(d.eventos ?? "").split(/\r?\n/).filter((l) => l.trim()) });
+		return s;
+	}
+	const lista = (v) => (Array.isArray(v) ? v.map(tx).filter(Boolean) : tx(v) ? tx(v).split(/\r?\n/).map(tx).filter(Boolean) : []);
+	Object.assign(s, { nome: tx(d.nome), descricao: tx(d.descricao), intervalo: tx(d.intervalo) || s.intervalo, cd: d.cd ?? "", cdOculta: d.cdOculta === true, sucessos: d.sucessos ?? 4, falhas: d.falhas ?? 3, rodadas: d.rodadas ?? (tipo === "complexo" ? 0 : 0),
+		principais: lista(d.principais).join(", "), alternativas: lista(d.alternativas).join(", "), notas: tx(d.notas),
+		r: { total: tx(d.resultados?.total), parcial: tx(d.resultados?.parcial), fracasso: tx(d.resultados?.fracasso) },
+		acoes: (d.acoes ?? []).map((a) => ({ nome: [tx(a.nome), tx(a.nota)].filter(Boolean).join(": "), pericias: Array.isArray(a.pericias) ? a.pericias.join(", ") : tx(a.pericias ?? a.pericia), cd: a.cd ?? "" })),
+		trilhas: (d.trilhas ?? []).map((t) => (typeof t === "string" ? { nome: t, meta: 3, dica: "" } : { nome: tx(t.nome), meta: t.meta ?? 3, dica: tx(t.dica) })),
+		marcadores: (d.marcadores ?? []).map((m) => (typeof m === "string" ? { nome: m, dica: "" } : { nome: tx(m.nome), dica: tx(m.dica) })),
+		regras: lista(d.regras), eventos: lista(d.eventos) });
+	if (!s.acoes.length) s.acoes = [{ ...AJUDAR }];
+	return s;
+}
+
+/* ---------- turma e chances ---------- */
+function bonusTurma() {
+	return turma.split(/\r?\n/).filter((l) => l.includes("|")).map((l) => { const i = l.indexOf("|"), nome = l.slice(0, i).trim(), txt = l.slice(i + 1); const m = {}; for (const p of txt.split(",")) { const r = p.trim().match(/^(.+?)\s+(-?\d+)$/); if (r) m[sem(r[1])] = Number(r[2]); } return [nome, m]; });
+}
+function bonusDe(mapa, pericia) {
+	const p = sem(pericia).replace(/[()]/g, " ").replace(/\s+/g, " ").trim();
+	if (p in mapa) return mapa[p];
+	if (p.startsWith("oficio")) {
+		const resto = p.replace(/^oficio:?\s*/, "").slice(0, 4);
+		const of = Object.entries(mapa).filter(([k]) => k.startsWith("oficio"));
+		const alvo = resto && of.find(([k]) => k.replace(/^oficio:?\s*/, "").startsWith(resto));
+		if (alvo) return alvo[1];
+		return of.length ? Math.max(...of.map(([, v]) => v)) : null;
+	}
+	return null;
+}
+const chance = (b, cd) => Math.max(0.05, Math.min(0.95, (21 - (cd - b)) / 20));
+const conhecida = (p) => { const s = sem(p); return PERICIAS.some((x) => s === sem(x)) || s.startsWith("oficio"); };
+function chanceEstendido(p, S_, F_) { // vencer S sucessos antes de F falhas
+	const memo = new Map();
+	const f = (s, fa) => { if (s >= S_) return 1; if (fa >= F_) return 0; const k = s + "," + fa; if (!memo.has(k)) memo.set(k, p * f(s + 1, fa) + (1 - p) * f(s, fa + 1)); return memo.get(k); };
+	return f(0, 0);
+}
+
+/* ---------- desenho ---------- */
+const cdTeste = () => numOuNada(S.cd) ?? (18 + (PLANOS.find((p) => p[0] === S.plano)?.[1] ?? 2));
+function lin(lista, tipo, i, campos) {
+	return `<div class="item ${tipo}" data-l="${lista}" data-i="${i}"><div class="campos">${campos}</div><button class="x" data-del="${lista}" data-i="${i}" aria-label="Remover">✕</button>${tipo === "acao" ? `<div class="chips" id="ch-${i}"></div>` : ""}</div>`;
+}
+function desenharListas() {
+	$("acoes").innerHTML = S.acoes.map((a, i) => lin("acoes", "acao", i,
+		`<input aria-label="Descrição da ação" placeholder="Descrição da ação" data-f="nome" value="${esc(a.nome)}"><input aria-label="Perícias" placeholder="Perícias (Misticismo ou Religião)" list="lp" data-f="pericias" value="${esc(a.pericias)}"><input aria-label="CD" type="number" placeholder="CD" data-f="cd" value="${esc(a.cd)}">`)).join("");
+	$("trilhas").innerHTML = S.trilhas.map((t, i) => lin("trilhas", "trilha", i,
+		`<input aria-label="Nome da trilha" placeholder="Nome" data-f="nome" value="${esc(t.nome)}"><input aria-label="Meta" type="number" min="1" max="20" placeholder="Meta" data-f="meta" value="${esc(t.meta)}"><input aria-label="Dica" placeholder="Dica (opcional)" data-f="dica" value="${esc(t.dica)}">`)).join("");
+	$("marcadores").innerHTML = S.marcadores.map((m, i) => lin("marcadores", "marc", i,
+		`<input aria-label="Nome do marcador" placeholder="Nome" data-f="nome" value="${esc(m.nome)}"><input aria-label="Dica" placeholder="Dica (opcional)" data-f="dica" value="${esc(m.dica)}">`)).join("");
+	for (const k of ["regras", "eventos"]) $(k).innerHTML = S[k].map((r, i) => lin(k, "txt", i, `<textarea rows="2" aria-label="${k === "regras" ? "Regra" : "Evento"}" data-f="_" >${esc(r)}</textarea>`)).join("");
+}
+function desenharCampos() {
+	for (const el of document.querySelectorAll("[data-k]")) {
+		const k = el.dataset.k, v = k.startsWith("r.") ? S.r[k.slice(2)] : S[k];
+		if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? "";
+	}
+	$("nd").value = S.nd; $("plano").value = S.plano;
+	desenharListas();
+}
+function desenharTipo() {
+	const c = S.tipo === "complexo";
+	$("tE").setAttribute("aria-pressed", !c); $("tC").setAttribute("aria-pressed", c);
+	$("blocoE").hidden = c; $("blocoC").hidden = !c; $("cardTrilhas").hidden = !c;
+	$("parcialHint").textContent = c ? "" : `(venceu com ${Math.max(0, (numOuNada(S.falhas) || 3) - 1)} falhas)`;
+}
+function atualizar() {
+	store.set("teg:atual", S);
+	desenharTipo();
+	const nd = NDS.find((n) => n[0] === S.nd) ?? NDS[3], pl = PLANOS.find((p) => p[0] === S.plano);
+	const sug = [["Fácil", nd[1]], ["Média", nd[2]], ["Difícil", nd[3]], ["Ascensão", nd[4]]];
+	$("cdSug").innerHTML = `<small style="align-self:center">ND ${esc(nd[0])}:</small>` + sug.map(([n, v]) => `<button data-cd="${v}">${n} ${v}</button>`).join("") + `<button data-cd="">Do plano (${pl ? 18 + pl[1] : "?"})</button>`;
+	$("tam").innerHTML = `<small style="align-self:center">Tamanho:</small>` + TAMANHOS.map(([n, s, f]) => `<button data-s="${s}" data-f="${f}">${n} ${s}/${f}</button>`).join("");
+	// chips de perícias e CD rápida por ação
+	const base = cdTeste(), tb = bonusTurma();
+	S.acoes.forEach((a, i) => {
+		const el = $("ch-" + i); if (!el) return;
+		const ps = periciasDoTexto(a.pericias), cd = numOuNada(a.cd) ?? base, ajuda = /qualquer/i.test(a.pericias);
+		const chips = ajuda ? [] : ps.map((p) => { const ok = conhecida(p); const melhor = Math.max(...tb.map(([, m]) => bonusDe(m, p) ?? -99)); return `<span class="chip ${ok ? "ok" : "ruim"}">${esc(p)}${ok && melhor > -99 ? ` <b>${Math.round(chance(melhor, cd) * 100)}%</b>` : ""}</span>`; });
+		el.innerHTML = chips.join("") + `<span class="cdq">${sug.map(([n, v]) => `<button data-acd="${i}" data-v="${v}" title="CD ${n.toLowerCase()} do ND">${n[0]} ${v}</button>`).join("")}</span>`;
+	});
+	$("saida").textContent = aba === "macro" ? macro() : nota();
+	$("passos").innerHTML = aba === "macro"
+		? "<li>No Foundry: Teste Estendido › <b>Importar</b> › cole em “Ou cole aqui”.</li><li>Ou crie uma macro do tipo <b>Script</b>, cole e execute.</li><li>Mesmo título substitui o teste guardado.</li>"
+		: "<li>Crie a nota no Vault e cole. O bloco <code>js</code> no fim é o que o importador lê.</li><li>Ou importe o arquivo .md em Teste Estendido › Importar.</li>";
+	revisar(tb, base);
+}
+function revisar(tb, base) {
+	const d = desafio(), av = [], c = S.tipo === "complexo";
+	if (!d.nome) av.push(["mal", "Falta o título. Sem título o teste não é guardado na lista."]);
+	if (!d.acoes || d.acoes.every((a) => /qualquer/i.test(a.pericias.join()))) av.push(["mal", "Nenhuma ação com perícia definida."]);
+	if (c && !d.trilhas) av.push(["mal", "Perigo complexo sem trilha: não há como vencer pelo painel."]);
+	if (!c && (d.sucessos > 10 || d.falhas > 10)) av.push(["mal", "O painel aceita no máximo 10 sucessos e 10 falhas."]);
+	if (c && (numOuNada(S.rodadas) ?? 0) > 20) av.push(["mal", "O painel aceita no máximo 20 rodadas."]);
+	const nomes = (d.trilhas ?? []).map((t) => t.nome).concat((d.marcadores ?? []).map((m) => (typeof m === "string" ? m : m.nome)));
+	if (new Set(nomes).size < nomes.length) av.push(["mal", "Trilhas e marcadores com o mesmo nome dividem o contador."]);
+	const desconhecidas = [...new Set((d.acoes ?? []).flatMap((a) => a.pericias).filter((p) => !/qualquer/i.test(p) && !conhecida(p)))];
+	if (desconhecidas.length) av.push(["", `Sem botão de rolar no painel: ${desconhecidas.join(", ")}.`]);
+	if (!c && d.eventos && d.eventos.length < d.falhas) av.push(["", `${d.eventos.length} evento(s) para ${d.falhas} falhas possíveis.`]);
+	if (!d.resultados) av.push(["", "Sem resultados escritos (total, parcial, fracasso)."]);
+	// tabela de chances
+	const acoes = (d.acoes ?? []).filter((a) => !/qualquer/i.test(a.pericias.join()));
+	let melhorP = 0;
+	const linhas = acoes.map((a) => {
+		const cd = a.cd ?? base;
+		const cel = tb.map(([n, m]) => { const bs = a.pericias.map((p) => bonusDe(m, p)).filter((x) => x !== null); if (!bs.length) return "<td class=n>–</td>"; const p = chance(Math.max(...bs), cd); melhorP = Math.max(melhorP, p); return `<td class="n ${p >= 0.6 ? "ok" : p < 0.35 ? "ruim" : ""}">${Math.round(p * 100)}%</td>`; });
+		return `<tr><td>${esc(a.nome)} <small>CD ${cd}</small></td>${cel.join("")}</tr>`;
+	});
+	$("chances").innerHTML = !tb.length ? '<tr><td class=hint>Cole os bônus da turma em “Bônus da turma” para ver as chances.</td></tr>' : acoes.length ? `<thead><tr><th>Ação</th>${tb.map(([n]) => `<th>${esc(n)}</th>`).join("")}</tr></thead><tbody>${linhas.join("")}</tbody>` : "<tr><td class=hint>Adicione ações com perícia.</td></tr>";
+	let resumo = `<p style="margin:0">CD do teste: <b>${base}</b>${numOuNada(S.cd) === null ? ` <small>(do plano ${esc(S.plano)})</small>` : ""}</p>`;
+	if (!c && acoes.length) {
+		const p = chanceEstendido(melhorP, d.sucessos, d.falhas);
+		resumo = `<div class="chance">${Math.round(p * 100)}%</div><div class="barra"><i style="width:${(p * 100).toFixed(0)}%"></i></div><p class="hint" style="margin:0">Chance de vencer ${d.sucessos} sucessos antes de ${d.falhas} falhas se a turma sempre usar a melhor ação (${Math.round(melhorP * 100)}% por teste), sem ajuda nem limites de 1× por cena.</p>` + resumo;
+		if (p > 0.9) av.push(["", "Fácil demais para a turma: mais de 90% de chance de vitória."]);
+		if (p < 0.35) av.push(["mal", "Difícil demais: menos de 35% de chance de vitória."]);
+	}
+	if (c && d.trilhas && acoes.length) {
+		const r = numOuNada(S.rodadas) || 0, menor = Math.min(...d.trilhas.map((t) => t.meta));
+		resumo = `<p style="margin:0">A trilha mais curta pede <b>${menor}</b> sucesso(s)${r ? ` em <b>${r}</b> rodada(s): com 4 alunos são até ${r * 4} testes` : ""}. Melhor chance por teste: <b>${Math.round(melhorP * 100)}%</b>.</p>` + resumo;
+	}
+	$("resumo").innerHTML = resumo;
+	$("avisos").innerHTML = (av.length ? av : [["bom", "Tudo certo para importar."]]).map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join("");
+}
+function desenharTurma() { $("turma").value = turma; if (!turma) $("detTurma").open = true; }
+function tudo() { desenharCampos(); atualizar(); }
+
+/* ---------- eventos ---------- */
+const toast = (m) => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800); };
+function confirmar(txt) { return new Promise((ok) => { $("confTxt").textContent = txt; const d = $("dlgConf"); d.showModal(); $("confSim").onclick = () => { d.close(); ok(true); }; $("confNao").onclick = () => { d.close(); ok(false); }; }); }
+const temConteudo = () => tx(S.nome) || S.acoes.some((a) => tx(a.pericias) && !/qualquer/i.test(a.pericias));
+async function trocar(novo, msg) { if (temConteudo() && !(await confirmar(msg || "Substituir o teste que está no editor? Guarde um rascunho antes, se quiser mantê-lo."))) return; S = structuredClone(novo); tudo(); }
+
+document.body.insertAdjacentHTML("beforeend", `<datalist id="lp">${PERICIAS.map((p) => `<option value="${p}">`).join("")}</datalist>`);
+$("nd").innerHTML = NDS.map((n) => `<option value="${n[0]}">ND ${n[0]}</option>`).join("");
+$("plano").innerHTML = PLANOS.map(([n, l]) => `<option value="${esc(n)}">${esc(n)} · nível ${l} · CD ${18 + l}</option>`).join("");
+
+document.addEventListener("input", (e) => {
+	const el = e.target;
+	if (el.dataset.k) { const k = el.dataset.k, v = el.type === "checkbox" ? el.checked : el.value; if (k.startsWith("r.")) S.r[k.slice(2)] = v; else S[k] = v; return atualizar(); }
+	if (el.id === "turma") { turma = el.value; store.set("teg:turma-texto", turma); return atualizar(); }
+	const it = el.closest(".item"); if (it && el.dataset.f) { const l = it.dataset.l, i = +it.dataset.i; if (el.dataset.f === "_") S[l][i] = el.value; else S[l][i][el.dataset.f] = el.value; atualizar(); }
+});
+document.addEventListener("change", (e) => { if (e.target.id === "nd") { S.nd = e.target.value; atualizar(); } if (e.target.id === "plano") { S.plano = e.target.value; atualizar(); } });
+document.addEventListener("click", async (e) => {
+	const b = e.target.closest("button"); if (!b) return;
+	if (b.dataset.tipo) { S.tipo = b.dataset.tipo; if (S.tipo === "complexo" && !S.trilhas.length) S.trilhas.push({ nome: "", meta: 3, dica: "" }); if (S.tipo === "complexo" && !numOuNada(S.rodadas)) S.rodadas = 4; tudo(); return; }
+	if (b.dataset.cd !== undefined && b.closest("#cdSug")) { S.cd = b.dataset.cd; $("cd").value = S.cd; return atualizar(); }
+	if (b.dataset.s) { S.sucessos = +b.dataset.s; S.falhas = +b.dataset.f; $("sucessos").value = S.sucessos; $("falhas").value = S.falhas; return atualizar(); }
+	if (b.dataset.acd !== undefined) { const i = +b.dataset.acd; S.acoes[i].cd = b.dataset.v; desenharListas(); return atualizar(); }
+	if (b.dataset.del) { S[b.dataset.del].splice(+b.dataset.i, 1); desenharListas(); return atualizar(); }
+	if (b.dataset.rc !== undefined) { const r = store.get("teg:rascunhos", []); const i = +b.dataset.rc; if (b.dataset.acao === "abrir") { $("dlgRasc").close(); await trocar(r[i].s); } else { r.splice(i, 1); store.set("teg:rascunhos", r); listarRasc(); } return; }
+});
+const add = (l, v) => () => { S[l].push(v()); desenharListas(); atualizar(); const its = $(l).querySelectorAll("input,textarea"); its[its.length - (l === "acoes" ? 3 : l === "trilhas" ? 3 : l === "marcadores" ? 2 : 1)]?.focus(); };
+$("addAcao").onclick = add("acoes", () => ({ nome: "", pericias: "", cd: "" }));
+$("addAjuda").onclick = add("acoes", () => ({ ...AJUDAR }));
+$("addTrilha").onclick = add("trilhas", () => ({ nome: "", meta: 3, dica: "" }));
+$("addMarc").onclick = add("marcadores", () => ({ nome: "", dica: "" }));
+$("addRegra").onclick = add("regras", () => "");
+$("addEvento").onclick = add("eventos", () => "");
+$("doAcoes").onclick = () => { const ps = [...new Set(S.acoes.filter((a) => !/qualquer/i.test(a.pericias)).flatMap((a) => periciasDoTexto(a.pericias)))]; S.principais = ps.join(", "); $("principais").value = S.principais; atualizar(); };
+$("novoE").onclick = () => trocar(emBranco("estendido"));
+$("novoC").onclick = () => trocar(emBranco("complexo"));
+$("exE").onclick = () => trocar(EX_E);
+$("exC").onclick = () => trocar(EX_C);
+$("abaM").onclick = () => { aba = "macro"; $("abaM").setAttribute("aria-selected", true); $("abaN").setAttribute("aria-selected", false); atualizar(); };
+$("abaN").onclick = () => { aba = "nota"; $("abaN").setAttribute("aria-selected", true); $("abaM").setAttribute("aria-selected", false); atualizar(); };
+$("copiar").onclick = async () => { try { await navigator.clipboard.writeText($("saida").textContent); toast(aba === "macro" ? "Macro copiada" : "Nota copiada"); } catch { const r = document.createRange(); r.selectNodeContents($("saida")); getSelection().removeAllRanges(); getSelection().addRange(r); toast("Texto selecionado: use Ctrl+C"); } };
+$("guardar").onclick = () => { const r = store.get("teg:rascunhos", []); const nome = tx(S.nome) || "Sem título"; const i = r.findIndex((x) => x.nome === nome); const item = { nome, tipo: S.tipo, quando: new Date().toLocaleString("pt-BR"), s: S }; if (i >= 0) r[i] = item; else r.push(item); store.set("teg:rascunhos", r); toast("Rascunho guardado"); };
+function listarRasc() { const r = store.get("teg:rascunhos", []); $("listaRasc").innerHTML = r.length ? r.map((x, i) => `<div class="item" style="grid-template-columns:minmax(0,1fr) auto auto;align-items:center"><div><b>${esc(x.nome)}</b><br><small>${x.tipo === "complexo" ? "Perigo complexo" : "Teste estendido"} · ${esc(x.quando)}</small></div><button class="mini" data-rc="${i}" data-acao="abrir">Abrir</button><button class="mini alt" data-rc="${i}" data-acao="apagar">Apagar</button></div>`).join("") : "<p class=hint>Nenhum rascunho guardado.</p>"; }
+$("rasc").onclick = () => { listarRasc(); $("dlgRasc").showModal(); };
+$("fechaRasc").onclick = () => $("dlgRasc").close();
+$("abrir").onclick = () => { $("erroAbrir").textContent = ""; $("dlgAbrir").showModal(); $("colar").focus(); };
+$("fechaAbrir").onclick = () => $("dlgAbrir").close();
+$("arq").onchange = async (e) => { const f = e.target.files?.[0]; if (f) $("colar").value = await f.text(); };
+$("okAbrir").onclick = async () => { try { const s = deDesafio(jsonDe($("colar").value)); $("dlgAbrir").close(); $("colar").value = ""; await trocar(s); toast("Teste carregado"); } catch (err) { $("erroAbrir").textContent = "Não consegui ler: " + err.message; } };
+$("macroTurma").onclick = async () => { try { await navigator.clipboard.writeText(MACRO_TURMA); toast("Macro da turma copiada"); } catch { $("saida").textContent = MACRO_TURMA; toast("Macro mostrada no quadro: selecione e copie"); } };
+
+const h = window.claude?.hot;
+h?.snapshot?.(() => S);
+const iniciar = (d) => { if (d && d.acoes) S = d; desenharTurma(); tudo(); };
+h?.ready ? h.ready(iniciar) : iniciar(null);
+}
+</script>
+</body>
+</html>
