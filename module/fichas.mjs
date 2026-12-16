@@ -49,6 +49,7 @@ export async function itensDaRaca(chave, rng = Math.random) {
 	if (!doc) return [];
 	const raca = doc.toObject();
 	raca._id = foundry.utils.randomID();
+	foundry.utils.setProperty(raca, "_stats.compendiumSource", doc.uuid);
 	const concedidos = [];
 	for (const grant of raca.system?.grants ?? []) {
 		for (const escolha of grant.choices ?? []) {
@@ -70,6 +71,7 @@ export async function itemDaClasse(chave, nivel) {
 	if (doc) {
 		const dados = doc.toObject();
 		delete dados._id;
+		foundry.utils.setProperty(dados, "_stats.compendiumSource", doc.uuid);
 		dados.system.niveis = nivel;
 		dados.system.inicial = true;
 		return dados;
@@ -105,6 +107,7 @@ export async function completarFichaNpc(actor) {
 			try {
 				const dados = doc.toObject();
 				delete dados._id;
+				foundry.utils.setProperty(dados, "_stats.compendiumSource", doc.uuid);
 				await actor.createEmbeddedDocuments("Item", [dados]);
 			} finally {
 				Hooks.off("renderDialogV2", gancho);
@@ -116,10 +119,11 @@ export async function completarFichaNpc(actor) {
 	}
 
 	const classe = actor.items.find((i) => i.type === "classe");
-	const simples = classe && !classe._stats?.compendiumSource && !classe.system?.description?.value;
+	/* A classe criada pelo gerador antigo só tinha nível, PV e PM; a do compêndio traz o texto das perícias. */
+	const simples = classe && !classe._stats?.compendiumSource && !classe.system?.pericias?.inatas;
 	if (simples) {
 		const nova = await itemDaClasse(npc.classe, classe.system?.niveis ?? npc.nivel);
-		if (nova.system?.description || nova._stats?.compendiumSource) {
+		if (nova._stats?.compendiumSource) {
 			await actor.createEmbeddedDocuments("Item", [nova]);
 			await classe.delete();
 			feito.push(`classe ${nova.name}`);

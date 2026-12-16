@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.25.1
+
+- *Completar fichas* não troca de novo a classe de quem já tem a do compêndio (as classes do compêndio vêm sem descrição, e a checagem antiga as confundia com a classe simples). Raça e classe copiadas agora guardam a origem no compêndio.
+
 ## 1.25.0
 
 - Gerador de alunos: as fichas saem com o **item de raça** do compêndio (com os poderes raciais) e a **classe do compêndio** no nível sorteado, em vez de só o nome. Suraggel vira Aggelus ou Sulfure; raças e classes de *Heróis de Arton* vêm do Suplementos de Arton.
