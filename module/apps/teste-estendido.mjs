@@ -21,6 +21,8 @@ import { exportarNota, lerDoVault, macroDoTeste, nomeDeArquivo } from "../vault.
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 
+const GERADOR_URL = "https://fernandowrpg.github.io/t20-academia-arcana/teste-estendido/";
+
 /* Editor do mestre para o teste estendido, nos campos do template "T20 - Teste Estendido" do Obsidian. */
 export class TesteEstendidoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 	static instancia = null;
@@ -60,7 +62,8 @@ export class TesteEstendidoApp extends HandlebarsApplicationMixin(ApplicationV2)
 			cdDoPlano: TesteEstendidoApp.#cdDoPlano,
 			importar: TesteEstendidoApp.#importar,
 			exportar: TesteEstendidoApp.#exportar,
-			copiarMacro: TesteEstendidoApp.#copiarMacro
+			copiarMacro: TesteEstendidoApp.#copiarMacro,
+			gerador: TesteEstendidoApp.#gerador
 		}
 	};
 
@@ -197,6 +200,11 @@ export class TesteEstendidoApp extends HandlebarsApplicationMixin(ApplicationV2)
 	static async #copiarMacro() {
 		await game.clipboard.copyPlainText(macroDoTeste(lerTeste().atual));
 		ui.notifications.info("Macro do teste copiada.");
+	}
+
+	/* Gerador de testes estendidos (GitHub Pages do módulo), numa nova aba. */
+	static #gerador() {
+		window.open(GERADOR_URL, "_blank", "noopener");
 	}
 
 	/* Deixa a CD em branco: o teste passa a usar a CD do plano atual (18 + nível). */

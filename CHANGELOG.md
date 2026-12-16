@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.29.0
+
+- Teste estendido: botão *Gerador* no editor, abaixo de *Importar*, que abre o [gerador de testes estendidos](https://fernandowrpg.github.io/t20-academia-arcana/teste-estendido/) numa nova aba. Lá você monta o teste e cola a macro em *Importar*.
+
 ## 1.28.1
 
 - Mural do Grêmio: os grêmios aparecem pelo apelido em todo o mural, como no placar do topo. As listas de grêmio (filtro, *Para* e *Dar ou tirar pontos*) mostram o apelido com o nome, por exemplo *Justiceiros (Grêmio do Leão)*, e as etiquetas das entradas mostram o apelido, com o nome na dica. As notificações e o encerramento do placar também usam o apelido.
