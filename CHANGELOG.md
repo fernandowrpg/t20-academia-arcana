@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.28.1
+
+- Mural do Grêmio: os grêmios aparecem pelo apelido em todo o mural, como no placar do topo. As listas de grêmio (filtro, *Para* e *Dar ou tirar pontos*) mostram o apelido com o nome, por exemplo *Justiceiros (Grêmio do Leão)*, e as etiquetas das entradas mostram o apelido, com o nome na dica. As notificações e o encerramento do placar também usam o apelido.
+- Mural do Grêmio: quando um jogador sem ficha de professor tenta publicar um aviso (pela API), aparece um aviso de que ele não pode publicar e `api.aviso()` devolve `false`. Antes devolvia `true`, embora o mestre descartasse o aviso.
+
 ## 1.28.0
 
 - **Mural do Grêmio Estudantil**: o botão de alfinete no painel do placar abre um mural com cada novidade dos grêmios, da mais nova para a mais antiga, com data de Arton e hora real. O alfinete conta as novidades ainda não vistas, e uma notificação avisa quando chega uma (configuração *Avisar quando o Mural do Grêmio tiver novidade*).

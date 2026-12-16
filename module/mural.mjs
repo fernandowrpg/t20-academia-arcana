@@ -278,6 +278,11 @@ export async function publicarAviso(dados) {
 		ui.notifications.warn("O mural precisa de um mestre conectado para publicar avisos.");
 		return false;
 	}
+	/* Confere antes de enviar: o mestre também confere ao receber, mas sem isto quem não pode publicar recebia "true". */
+	if (!montarAviso(dados, game.user)) {
+		ui.notifications.warn("Você não pode publicar este aviso. Só o mestre ou o dono da ficha de um professor publicam no mural, em nome desse professor.");
+		return false;
+	}
 	game.socket.emit(EVENTO, { acao: "muralAviso", usuario: game.user.id, dados });
 	return true;
 }
