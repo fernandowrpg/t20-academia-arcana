@@ -12,7 +12,16 @@
 			<div class="aa-carta-face aa-carta-frente">
 				<img class="aa-carta-arte" src="{{img}}" alt="">
 				{{#if turno}}<span class="aa-carta-selo"><i class="fa-solid fa-play"></i> Na vez</span>{{/if}}
-				<span class="aa-carta-nome">{{nome}}</span>
+				<div class="aa-carta-base">
+					{{#if barras.length}}
+					<div class="aa-carta-barras">
+						{{#each barras}}
+						<div class="aa-barra aa-barra-{{tipo}} faixa-{{faixa}}" data-tooltip="{{dica}}"><span class="aa-barra-trilho"><span class="aa-barra-nivel" style="width: {{pct}}%"></span></span></div>
+						{{/each}}
+					</div>
+					{{/if}}
+					<span class="aa-carta-nome">{{nome}}</span>
+				</div>
 			</div>
 			<div class="aa-carta-face aa-carta-verso"><i class="fa-solid fa-hat-wizard" aria-hidden="true"></i></div>
 		</div>

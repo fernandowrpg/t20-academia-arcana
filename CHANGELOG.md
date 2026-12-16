@@ -1,7 +1,8 @@
 # Changelog
 
-## 1.26.1
+## 1.27.0
 
+- Carta de personagem: **barras de PV e PM sem números**, sobrepostas na base da arte, logo acima do nome. A barra de PV muda de cor com o estado (ferido, grave) e as barras acompanham o dano em tempo real, sem virar a carta de novo. Personagens de jogador mostram as barras a todos; nos personagens do mestre, ele escolhe pelo botão de coração no painel da cena se os jogadores as veem (o mestre sempre vê).
 - Carta de personagem: se o combate acabar (ou o turno passar) enquanto a arte da carta ainda carrega, a carta não aparece mais depois do fim.
 - Com o tema do plano nos painéis, a carta não tem mais uma sombra retangular atrás dela.
 - Painel da cena: personagens sem PV na ficha não mostram mais a barra “0/0”.

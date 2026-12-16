@@ -230,6 +230,12 @@ for (const gancho of ["createToken", "updateToken", "deleteToken"]) {
 for (const gancho of ["canvasReady", "updateActorDelta", "createActor", "updateActor"]) {
 	Hooks.on(gancho, atualizarPainelCena);
 }
+/* Barras de PV e PM acima da carta. */
+const atualizarBarrasDaCarta = foundry.utils.debounce(() => CartaApp.atualizarBarras(), 100);
+for (const gancho of ["updateActor", "updateActorDelta", "updateToken"]) {
+	Hooks.on(gancho, atualizarBarrasDaCarta);
+}
+
 /* O painel da cena destaca o personagem cuja carta está na tela. */
 Hooks.on(`${MODULO}.carta`, atualizarPainelCena);
 

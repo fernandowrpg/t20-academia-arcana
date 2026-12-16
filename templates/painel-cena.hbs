@@ -19,6 +19,7 @@
 					{{#if naCarta}}<i class="fa-solid fa-id-badge aa-cena-carta" data-tooltip="Carta na tela"></i>{{/if}}
 					{{#if @root.gm}}
 					<a class="aa-cena-ocultar" data-action="ocultar" data-tooltip="{{#if oculto}}Revelar aos jogadores{{else}}Ocultar dos jogadores{{/if}}"><i class="fa-solid {{#if oculto}}fa-eye-slash{{else}}fa-eye{{/if}}"></i></a>
+					<a class="aa-cena-barras {{#if barrasJogadores}}ativo{{/if}}" data-action="alternarBarras" data-tooltip="{{#if barrasJogadores}}Jogadores veem as barras de PV e PM na carta (clique para esconder){{else}}Jogadores não veem PV e PM na carta (clique para mostrar){{/if}}"><i class="fa-solid fa-heart-pulse"></i></a>
 					{{#if ficha}}<a data-action="abrirFicha" data-tooltip="Abrir a ficha"><i class="fa-solid fa-file-lines"></i></a>{{/if}}
 					{{/if}}
 				</div>

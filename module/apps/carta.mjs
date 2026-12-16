@@ -1,4 +1,5 @@
 import { MODULO, estadoPainel, opcao } from "../config.mjs";
+import { recurso } from "../logica.mjs";
 import { PainelFlutuante } from "./painel.mjs";
 
 /*
@@ -34,7 +35,23 @@ export function disposicaoDoToken(token) {
 
 export function dadosDoToken(token, origem) {
 	const disp = disposicaoDoToken(token);
-	return { tokenId: token.id, img: arteDoToken(token), nome: token.name, disposicao: disp.chave, disposicaoNome: disp.nome, origem };
+	return { tokenId: token.id, cena: token.parent?.id ?? null, img: arteDoToken(token), nome: token.name, disposicao: disp.chave, disposicaoNome: disp.nome, origem };
+}
+
+const ESTADO_PV = { ileso: "Ileso", leve: "Ferido leve", ferido: "Ferido", critico: "Estado grave", caido: "Caído" };
+
+/* Barras de PV e PM na base da carta, sem números: só a proporção e, no PV, o estado. */
+function barrasDoToken(token) {
+	/* Personagens de jogador mostram sempre; os do mestre, só se ele liberou (o mestre sempre vê). */
+	if (!token?.actor) return [];
+	if (!game.user.isGM && !token.actor.hasPlayerOwner && !token.getFlag(MODULO, "barrasCarta")) return [];
+	const atributos = token?.actor?.system?.attributes ?? {};
+	const barras = [];
+	const pv = recurso(atributos.pv);
+	if (pv?.max > 0) barras.push({ tipo: "pv", pct: pv.pct, faixa: pv.faixa, dica: `Vida: ${ESTADO_PV[pv.faixa]}` });
+	const pm = recurso(atributos.pm);
+	if (pm?.max > 0) barras.push({ tipo: "pm", pct: pm.pct, faixa: pm.faixa, dica: "Mana" });
+	return barras;
 }
 
 /* Espera a imagem carregar (até um limite), para a carta virar já com a arte. */
@@ -97,6 +114,7 @@ export class CartaApp extends PainelFlutuante {
 			nome: d.nome || "Personagem",
 			turno: d.origem === "turno",
 			disposicaoNome: d.disposicaoNome,
+			barras: barrasDoToken(this.constructor.token),
 			minimizado: this.minimizado
 		};
 	}
@@ -110,15 +128,37 @@ export class CartaApp extends PainelFlutuante {
 		if (!context.minimizado) this.element.classList.remove("nova");
 	}
 
+	/* Token da carta na tela: na cena guardada ou, sem ela, na cena que está na tela. */
+	static get token() {
+		const d = this.dados;
+		if (!d?.tokenId) return null;
+		return game.scenes.get(d.cena)?.tokens.get(d.tokenId) ?? canvas?.scene?.tokens.get(d.tokenId) ?? null;
+	}
+
+	/* Atualiza as barras no lugar, sem renderizar de novo (renderizar repetiria o flip). */
+	static atualizarBarras() {
+		const el = this.instancia?.element;
+		if (!el || !this.dados) return;
+		const barras = barrasDoToken(this.token);
+		const atuais = el.querySelectorAll(".aa-carta-barras .aa-barra");
+		if (atuais.length !== barras.length) return this.instancia.render();
+		barras.forEach((b, i) => {
+			const barra = atuais[i];
+			barra.className = `aa-barra aa-barra-${b.tipo} faixa-${b.faixa}`;
+			barra.dataset.tooltip = b.dica;
+			barra.querySelector(".aa-barra-nivel").style.width = `${b.pct}%`;
+		});
+	}
+
 	/* Mostra a carta neste navegador. Se estiver minimizada, só o ícone troca de arte e pisca. */
-	static async mostrar({ tokenId = null, img, nome, disposicao = "neutro", disposicaoNome = "Neutro", origem = "manual" }) {
+	static async mostrar({ tokenId = null, cena = null, img, nome, disposicao = "neutro", disposicaoNome = "Neutro", origem = "manual" }) {
 		if (!img) return;
 		const minha = ++this.#geracao;
 		this.#pendente = origem;
 		await precarregar(img);
 		if (minha !== this.#geracao) return;
 		this.#pendente = null;
-		this.dados = { tokenId, img, nome, disposicao, disposicaoNome, origem };
+		this.dados = { tokenId, cena, img, nome, disposicao, disposicaoNome, origem };
 		this.sincronizar();
 		Hooks.callAll(`${MODULO}.carta`, this.dados);
 		const app = this.instancia;

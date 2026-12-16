@@ -35,6 +35,7 @@ export class PainelCenaApp extends PainelFlutuante {
 			carta: PainelCenaApp.#carta,
 			focar: PainelCenaApp.#focar,
 			ocultar: PainelCenaApp.#ocultar,
+			alternarBarras: PainelCenaApp.#alternarBarras,
 			abrirFicha: PainelCenaApp.#abrirFicha
 		}
 	};
@@ -61,6 +62,7 @@ export class PainelCenaApp extends PainelFlutuante {
 				disposicao: disp.chave,
 				disposicaoNome: disp.nome,
 				oculto: t.hidden,
+				barrasJogadores: !!t.getFlag(MODULO, "barrasCarta"),
 				naCarta: t.id === naCarta,
 				ficha: t.actor.testUserPermission(game.user, "LIMITED"),
 				barras: gm && pv?.max > 0 ? [barra("pv", "PV", pv)] : []
@@ -92,6 +94,12 @@ export class PainelCenaApp extends PainelFlutuante {
 	static #ocultar(event, alvo) {
 		const token = this.#token(alvo);
 		if (game.user.isGM && token) token.update({ hidden: !token.hidden });
+	}
+
+	/* Libera (ou esconde) para os jogadores as barras de PV e PM na carta deste personagem. */
+	static #alternarBarras(event, alvo) {
+		const token = this.#token(alvo);
+		if (game.user.isGM && token) token.setFlag(MODULO, "barrasCarta", !token.getFlag(MODULO, "barrasCarta"));
 	}
 
 	static #abrirFicha(event, alvo) {

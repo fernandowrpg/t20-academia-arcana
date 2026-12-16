@@ -76,6 +76,52 @@ body .academia-arcana.aa-painel.aa-carta-painel .aa-painel-topo::after {
 	display: none;
 }
 
+/* Barras de PV e PM sobre a arte, na base da carta, sem números. */
+.aa-carta-painel .aa-carta-barras {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 0 0.4rem 0.45rem;
+	animation: aa-carta-barras-entram 0.4s 1s ease-out both;
+}
+
+body .aa-painel.aa-carta-painel .aa-carta-barras .aa-barra {
+	display: block;
+}
+
+body .aa-painel.aa-carta-painel .aa-carta-barras .aa-barra-trilho {
+	display: block;
+	height: 8px;
+	background: rgba(0, 0, 0, 0.6);
+	border: 1px solid color-mix(in srgb, var(--aa-p-acento, #c9a227) 70%, transparent);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.aa-carta-painel .aa-carta-barras .aa-barra-pm .aa-barra-trilho {
+	height: 6px;
+}
+
+.aa-carta-painel.saindo .aa-carta-barras {
+	animation: aa-carta-barras-saem 0.25s ease-in both;
+}
+
+@keyframes aa-carta-barras-entram {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes aa-carta-barras-saem {
+	to {
+		opacity: 0;
+	}
+}
+
 /* A carta: proporção 5:7, de costas na entrada e virando para a frente. */
 .aa-carta-painel .aa-carta {
 	width: 230px;
@@ -133,14 +179,18 @@ body .academia-arcana.aa-painel.aa-carta-painel .aa-painel-topo::after {
 	border-radius: 10px;
 }
 
-.aa-carta-painel .aa-carta-nome {
+/* Base da carta, por cima da arte: barras e nome num degradê do fundo do plano. */
+.aa-carta-painel .aa-carta-base {
 	position: absolute;
 	inset: auto 3px 3px 3px;
-	padding: 1.6rem 0.6rem 0.55rem;
-	color: var(--aa-p-texto, #f4ecff);
-	background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--aa-p-fundo, #1d1230) 92%, transparent) 55%);
-	border-top: none;
+	padding: 2rem 0.6rem 0.55rem;
+	background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--aa-p-fundo, #1d1230) 75%, transparent) 40%, color-mix(in srgb, var(--aa-p-fundo, #1d1230) 94%, transparent) 75%);
 	border-radius: 0 0 10px 10px;
+}
+
+.aa-carta-painel .aa-carta-nome {
+	display: block;
+	color: var(--aa-p-texto, #f4ecff);
 	font-family: var(--aa-fonte-titulo, "Modesto Condensed", "Palatino Linotype", serif);
 	font-size: 1.15rem;
 	font-weight: 700;
@@ -372,6 +422,14 @@ body .academia-arcana.aa-painel.aa-carta-painel.minimizado .aa-painel-topo {
 
 .aa-painel-cena .aa-painel-linha > a:not(.aa-painel-nome):hover {
 	opacity: 1;
+}
+
+.aa-painel-cena .aa-cena-barras:not(.ativo) {
+	opacity: 0.4 !important;
+}
+
+.aa-painel-cena .aa-cena-barras.ativo {
+	color: var(--aa-vermelho);
 }
 
 .aa-painel-cena .aa-painel-item.oculto .aa-cena-ocultar {
