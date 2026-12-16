@@ -28,18 +28,19 @@ function plural(n, um, varios) {
 
 /* Texto curto de cada entrada, para a notificação e para a dica. */
 export function resumoDaEntrada(e) {
-	const gremio = GREMIOS[e.gremio]?.nome ?? "";
+	/* Os apelidos dos grêmios são todos masculinos e plurais: "aos Justiceiros", "para os Tiranos". */
+	const gremio = GREMIOS[e.gremio]?.apelido ?? "";
 	switch (e.tipo) {
 		case "aviso":
 			return `${e.autor?.nome ?? "Academia"}: ${e.titulo || "novo aviso"}`;
 		case "pontos":
 			if (e.origem === "avulso") return `${gremio}: ${sinal(e.pontos)} pontos${e.titulo ? ` (${e.titulo})` : ""}`;
-			return `${e.nomeAluno} concluiu “${e.titulo}”${e.pontos ? ` e deu ${plural(e.pontos, "ponto", "pontos")} ao ${gremio}` : ""}`;
+			return `${e.nomeAluno} concluiu “${e.titulo}”${e.pontos ? ` e deu ${plural(e.pontos, "ponto", "pontos")} aos ${gremio}` : ""}`;
 		case "boletim": {
 			const aprov = e.disciplinas.filter((d) => d.situacao === "aprovado").length;
 			const reprov = e.disciplinas.length - aprov;
 			const partes = [aprov && plural(aprov, "aprovação", "aprovações"), reprov && plural(reprov, "reprovação", "reprovações")].filter(Boolean).join(" e ");
-			return `${e.nomeAluno}: ${partes}${e.pontos ? ` (${sinal(e.pontos)} para o ${gremio})` : ""}`;
+			return `${e.nomeAluno}: ${partes}${e.pontos ? ` (${sinal(e.pontos)} para os ${gremio})` : ""}`;
 		}
 		case "placar":
 			return `Placar encerrado: ${e.titulo}`;
@@ -202,7 +203,7 @@ export class MuralApp extends HandlebarsApplicationMixin(ApplicationV2) {
 				return {
 					...base,
 					titulo: `Placar encerrado: ${e.titulo}`,
-					campeoes: (e.campeoes ?? []).map((id) => GREMIOS[id]?.nome ?? id).join(" e ") || "nenhum grêmio pontuou",
+					campeoes: (e.campeoes ?? []).map((id) => GREMIOS[id]?.apelido ?? id).join(" e ") || "nenhum grêmio pontuou",
 					placar: Object.entries(e.placar ?? {})
 						.map(([id, pontos]) => ({ nome: GREMIOS[id]?.apelido ?? id, cor: GREMIOS[id]?.cor, pontos, campeao: (e.campeoes ?? []).includes(id) }))
 						.sort((a, b) => b.pontos - a.pontos)
@@ -249,7 +250,7 @@ export class MuralApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
 	static async #darPontos() {
 		const opcoes = Object.entries(GREMIOS)
-			.map(([id, g]) => `<option value="${id}">${esc(g.nome)}</option>`)
+			.map(([id, g]) => `<option value="${id}">${esc(g.apelido)} (${esc(g.nome)})</option>`)
 			.join("");
 		const dados = await DialogV2.prompt({
 			window: { title: "Pontos para um grêmio" },

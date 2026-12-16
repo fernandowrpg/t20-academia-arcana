@@ -1,14 +1,14 @@
 <div class="aa-janela">
 	<ul class="aa-mural-placar">
 		{{#each gremios}}
-		<li style="--aa-cor: {{cor}}" data-tooltip="{{nome}} ({{apelido}})"><i class="{{icone}}"></i> <span>{{apelido}}</span> <strong>{{pontos}}</strong></li>
+		<li style="--aa-cor: {{cor}}" data-tooltip="{{nome}}"><i class="{{icone}}"></i> <span>{{apelido}}</span> <strong>{{pontos}}</strong></li>
 		{{/each}}
 	</ul>
 	<nav class="aa-abas aa-mural-filtros">
 		{{#each filtros}}<a class="aa-aba {{#if ativo}}ativa{{/if}}" data-action="filtro" data-tipo="{{id}}"><i class="{{icone}}"></i> {{nome}}</a>{{/each}}
 		<select name="aa-mural-filtro-gremio" aria-label="Filtrar por grêmio">
 			<option value="">Todos os grêmios</option>
-			{{#each gremios}}<option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{nome}}</option>{{/each}}
+			{{#each gremios}}<option value="{{id}}" {{#if selecionado}}selected{{/if}}>{{apelido}} ({{nome}})</option>{{/each}}
 		</select>
 	</nav>
 	<section class="aa-conteudo">
@@ -33,7 +33,7 @@
 				<label>Para
 					<select name="aa-mural-gremio">
 						<option value="">Todos os alunos</option>
-						{{#each gremios}}<option value="{{id}}">{{nome}}</option>{{/each}}
+						{{#each gremios}}<option value="{{id}}">{{apelido}} ({{nome}})</option>{{/each}}
 					</select>
 				</label>
 			</div>
@@ -71,7 +71,7 @@
 			</header>
 
 			{{#if (eq tipo "aviso")}}
-			<p class="aa-mural-autor"><i class="fa-solid fa-feather"></i> {{autor}}{{#if cargo}} <small>· {{cargo}}</small>{{/if}} → {{#if gremio}}<span class="aa-etiqueta" style="--aa-cor: {{gremio.cor}}"><i class="{{gremio.icone}}"></i> {{gremio.nome}}</span>{{else}}todos os alunos{{/if}}</p>
+			<p class="aa-mural-autor"><i class="fa-solid fa-feather"></i> {{autor}}{{#if cargo}} <small>· {{cargo}}</small>{{/if}} → {{#if gremio}}<span class="aa-etiqueta" style="--aa-cor: {{gremio.cor}}" data-tooltip="{{gremio.nome}}"><i class="{{gremio.icone}}"></i> {{gremio.apelido}}</span>{{else}}todos os alunos{{/if}}</p>
 			{{#if texto}}<p class="aa-mural-texto">{{texto}}</p>{{/if}}
 			{{/if}}
 
@@ -99,7 +99,7 @@
 
 			{{#if gremio}}{{#unless (eq tipo "aviso")}}
 			<footer class="aa-mural-rodape">
-				<span class="aa-etiqueta" style="--aa-cor: {{gremio.cor}}"><i class="{{gremio.icone}}"></i> {{gremio.nome}}</span>
+				<span class="aa-etiqueta" style="--aa-cor: {{gremio.cor}}" data-tooltip="{{gremio.nome}}"><i class="{{gremio.icone}}"></i> {{gremio.apelido}}</span>
 				{{#if semPontos}}<small>não pontuou</small>{{/if}}
 				{{#if temTotal}}<small>agora com <strong>{{total}}</strong> ponto(s) no placar</small>{{/if}}
 			</footer>
