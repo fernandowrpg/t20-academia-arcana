@@ -31,7 +31,7 @@ import { aplicarTema, registrarTema } from "./tema.mjs";
 import { completarFichasDosNpcs } from "./fichas.mjs";
 import { QuartoApp, dialogoVincularCena } from "./apps/quarto.mjs";
 import { ImportarDecoracaoApp } from "./apps/importar-decoracao.mjs";
-import { EditorNoMapa, Posicionador, alunoDoQuarto, atualizarCatalogo, ehQuarto, podeDecorar, quartoDoAluno, registrarSocketQuarto, vincularQuarto } from "./quarto.mjs";
+import { EditorNoMapa, Posicionador, alunoDoQuarto, atualizarCatalogo, ehQuarto, podeDecorar, prepararQuartos, quartoDoAluno, registrarSocketQuarto, vincularQuarto } from "./quarto.mjs";
 
 const atualizarPainelAlunos = foundry.utils.debounce(() => PainelAlunosApp.sincronizar(), 100);
 const atualizarPainelAmeacas = foundry.utils.debounce(() => PainelAmeacasApp.sincronizar(), 100);
@@ -170,6 +170,12 @@ Hooks.once("ready", () => {
 	MuralApp.conferirNovidades();
 	/* O que mudou nas fichas enquanto o mestre estava fora entra no mural agora. */
 	conferirFichas();
+	/* Quartos prontos para os alunos decorarem mesmo quando o mestre sair. */
+	prepararQuartos();
+});
+
+Hooks.on("updateSetting", (configuracao) => {
+	if (configuracao.key === `${MODULO}.decoracaoJogadores`) prepararQuartos();
 });
 
 Hooks.on("updateActor", (actor, mudancas) => {

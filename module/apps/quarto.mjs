@@ -666,14 +666,39 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		await this.#atualizarPeca(peca, geo);
 	}
 
+	/*
+	 * Setas: a peça troca de lugar com a vizinha de cima ou de baixo (uma camada por clique).
+	 * Com Shift, vai direto para a frente ou para trás de tudo.
+	 */
 	static async #camadaPeca(event, alvo) {
 		const peca = this.#peca(alvo);
 		if (!peca) return;
-		const sorts = this.cena.tiles.map((t) => t.sort);
 		const frente = alvo.dataset.sentido === "frente";
-		const base = frente ? Math.max(...sorts) + 2 : Math.min(...sorts) - 2 * peca.tiles.length;
-		const ordem = [...peca.tiles].sort((a, b) => a.sort - b.sort);
-		await this.#pedir("atualizar", { tipo: "Tile", mudancas: ordem.map((t, i) => ({ _id: t.id, sort: base + i })) });
+		const porSort = (tiles) => [...tiles].sort((a, b) => a.sort - b.sort);
+		if (event.shiftKey) {
+			const sorts = this.cena.tiles.map((t) => t.sort);
+			const base = frente ? Math.max(...sorts) + 2 : Math.min(...sorts) - 2 * peca.tiles.length;
+			await this.#pedir("atualizar", { tipo: "Tile", mudancas: porSort(peca.tiles).map((t, i) => ({ _id: t.id, sort: base + i })) });
+			return;
+		}
+		/* Mesma ordem da lista, de baixo para cima. */
+		const pecas = pecasDoQuarto(this.cena).reverse();
+		const i = pecas.findIndex((p) => p.grupo === peca.grupo);
+		const j = frente ? i + 1 : i - 1;
+		if (i < 0 || j < 0 || j >= pecas.length) return;
+		[pecas[i], pecas[j]] = [pecas[j], pecas[i]];
+		/* Renumera as peças em sequência: resolve empates de sort e mantém imagem e moldura juntas. */
+		let sort = Math.min(...pecas.flatMap((p) => p.tiles.map((t) => t.sort)));
+		const mudancas = [];
+		for (const p of pecas) {
+			for (const t of porSort(p.tiles)) {
+				if (t.sort !== sort) mudancas.push({ _id: t.id, sort });
+				sort++;
+			}
+		}
+		for (let k = 0; k < mudancas.length; k += 40) {
+			if ((await this.#pedir("atualizar", { tipo: "Tile", mudancas: mudancas.slice(k, k + 40) })) === null) return;
+		}
 	}
 
 	static #selecionarPeca(event, alvo) {

@@ -77,7 +77,7 @@
 			},
 			"decoracaoJogadores": {
 				"Nome": "Alunos decoram o próprio quarto",
-				"Dica": "O dono do aluno pode pôr móveis, quadros e luzes no quarto vinculado a ele (pelo botão da cama no painel de alunos ou nos controles de token, dentro do quarto). Os pedidos passam pelo mestre conectado, que só aceita mudanças nas peças da decoração."
+				"Dica": "O dono do aluno pode pôr móveis, quadros e luzes no quarto vinculado a ele (pelo botão da cama no painel de alunos ou nos controles de token, dentro do quarto). Com o mestre conectado, os pedidos passam por ele, que só aceita mudanças nas peças da decoração. Sem o mestre, o aluno decora sozinho: o mestre deixa o quarto preparado ao entrar (o jogador vira dono da cena e o quarto guarda peças de reserva)."
 			},
 			"pastaDecoracao": {
 				"Nome": "Pasta da mobília",

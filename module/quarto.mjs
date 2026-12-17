@@ -7,6 +7,10 @@ import { MODULO, ehAluno, opcao } from "./config.mjs";
  *
  * Jogadores não criam tiles nem luzes por conta própria: cada pedido vai ao mestre conectado pelo socket,
  * que confere se o quarto é mesmo do aluno daquele usuário e só mexe no que foi criado pela decoração.
+ *
+ * Sem mestre conectado, o dono do aluno decora sozinho: o mestre deixa o jogador como dono da cena e guarda
+ * no quarto algumas peças de reserva (tiles e luzes invisíveis). O jogador só pode atualizar documentos, não
+ * criar nem apagar; então "colocar" uma peça reaproveita uma reserva e "remover" devolve a peça à reserva.
  */
 
 export const FLAG_QUARTO = "quarto";
@@ -16,6 +20,11 @@ const EVENTO = `module.${MODULO}`;
 const PASTAS_ENVIO = { quadro: ["assets/academia-arcana/quadros", "imagens"], movel: ["assets/academia-arcana/moveis", "moveis"] };
 const TIPOS = new Set(["Tile", "AmbientLight"]);
 const EXTENSOES = /\.(webp|png|jpe?g|gif|svg|avif)$/i;
+/* Peças guardadas no quarto para o aluno decorar sem o mestre conectado. */
+const RESERVA = "reserva";
+const RESERVA_TILES = 16;
+const RESERVA_LUZES = 6;
+const CHAVES_DECOR = ["grupo", "nome", "moldura", "formato", "preset"];
 
 /* ---------------------------------------------------------------- */
 /*  Vínculo cena ↔ aluno                                            */
@@ -59,7 +68,9 @@ export async function vincularQuarto(cena, actor) {
 	}
 	const mudancas = { [`flags.${MODULO}.${FLAG_QUARTO}`]: { ...(cena.getFlag(MODULO, FLAG_QUARTO) ?? {}), aluno: actor.id } };
 	if (Object.keys(ownership).length) mudancas.ownership = ownership;
-	return cena.update(mudancas);
+	await cena.update(mudancas);
+	await prepararQuarto(cena);
+	return cena;
 }
 
 /* Imagens de quadro que o aluno já enviou, para reaproveitar. */
@@ -85,7 +96,7 @@ export function pecasDoQuarto(cena) {
 	const grupos = new Map();
 	for (const tile of cena?.tiles ?? []) {
 		const d = decoracaoDe(tile);
-		if (!d) continue;
+		if (!d || d.tipo === RESERVA) continue;
 		const grupo = d.grupo || tile.id;
 		if (!grupos.has(grupo)) grupos.set(grupo, { grupo, tipo: d.tipo === "movel" ? "movel" : "quadro", nome: d.nome || "", tiles: [] });
 		const peca = grupos.get(grupo);
@@ -100,7 +111,7 @@ export function pecasDoQuarto(cena) {
 }
 
 export function luzesDoQuarto(cena) {
-	return (cena?.lights ?? []).filter((l) => decoracaoDe(l));
+	return (cena?.lights ?? []).filter(ehPeca);
 }
 
 /* ---------------------------------------------------------------- */
@@ -437,12 +448,19 @@ export async function atualizarCatalogo({ aoProgredir } = {}) {
 
 const pendentes = new Map();
 
-/* Executa direto se for o mestre; senão pede ao mestre conectado e espera a resposta. */
+/*
+ * Executa direto se for o mestre; senão pede ao mestre conectado e espera a resposta.
+ * Sem mestre conectado, o próprio jogador faz o pedido (veja as reservas no começo do arquivo).
+ */
 export async function pedir(acao, dados) {
 	if (game.user.isGM) return executar(acao, dados, game.user);
 	if (!game.users.activeGM) {
-		ui.notifications.warn("A decoração precisa do mestre conectado.");
-		throw new Error("sem mestre");
+		try {
+			return await executar(acao, dados, game.user, { local: true });
+		} catch (e) {
+			ui.notifications.warn(e.message || String(e));
+			throw e;
+		}
 	}
 	const pedido = foundry.utils.randomID();
 	return new Promise((resolver, rejeitar) => {
@@ -519,12 +537,101 @@ function limparLuz(d) {
 	return out;
 }
 
-function flagsDecoracao(d) {
+export function ehReserva(doc) {
+	return decoracaoDe(doc)?.tipo === RESERVA;
+}
+
+/* Peça de verdade da decoração (não conta as reservas). */
+function ehPeca(doc) {
+	const d = decoracaoDe(doc);
+	return !!d && d.tipo !== RESERVA;
+}
+
+/* `completo` zera as chaves ausentes: ao reaproveitar uma reserva, nada da peça anterior fica para trás. */
+function flagsDecoracao(d, { completo = false } = {}) {
 	const f = d?.flags?.[MODULO]?.[FLAG_DECOR] ?? {};
 	const limpo = {};
-	for (const k of ["tipo", "grupo", "nome", "moldura", "formato", "preset"]) if (f[k] !== undefined) limpo[k] = String(f[k]).slice(0, 120);
-	if (!limpo.tipo) limpo.tipo = "movel";
+	for (const k of ["tipo", ...CHAVES_DECOR]) {
+		if (f[k] !== undefined && f[k] !== null) limpo[k] = String(f[k]).slice(0, 120);
+		else if (completo) limpo[k] = null;
+	}
+	if (!limpo.tipo || limpo.tipo === RESERVA) limpo.tipo = "movel";
 	return { [MODULO]: { [FLAG_DECOR]: limpo } };
+}
+
+function flagsReserva() {
+	return { [MODULO]: { [FLAG_DECOR]: { tipo: RESERVA, ...Object.fromEntries(CHAVES_DECOR.map((k) => [k, null])) } } };
+}
+
+/* Valores de base de cada peça: tudo que uma peça anterior possa ter mudado volta ao padrão. */
+const TILE_PADRAO = { hidden: false, alpha: 1, rotation: 0, texture: { fit: "fill", tint: "#ffffff" } };
+const LUZ_PADRAO = {
+	hidden: false,
+	rotation: 0,
+	walls: true,
+	vision: false,
+	config: {
+		dim: 0,
+		bright: 0,
+		alpha: 0.5,
+		color: null,
+		angle: 360,
+		coloration: 1,
+		luminosity: 0.5,
+		saturation: 0,
+		contrast: 0,
+		attenuation: 0.5,
+		shadows: 0,
+		negative: false,
+		animation: { type: null, speed: 5, intensity: 5, reverse: false }
+	}
+};
+
+/* Peça guardada: invisível, sem imagem e sem luz, num canto do mapa. */
+function dadosReserva(tipo, cena) {
+	const x = cena.dimensions?.sceneX ?? 0;
+	const y = cena.dimensions?.sceneY ?? 0;
+	if (tipo === "Tile") {
+		const lado = cena.grid?.size ?? 100;
+		return { x, y, width: lado, height: lado, rotation: 0, alpha: 0, hidden: true, texture: { src: null }, flags: flagsReserva() };
+	}
+	return { x, y, ...foundry.utils.deepClone(LUZ_PADRAO), hidden: true, flags: flagsReserva() };
+}
+
+/*
+ * Mestre: deixa o quarto pronto para o aluno decorar sozinho. Os donos do aluno viram donos da cena
+ * (para poder atualizar as peças) e o quarto ganha reservas até o número combinado.
+ */
+export async function prepararQuarto(cena) {
+	if (!game.user.isGM || !game.users.activeGM?.isSelf || !opcao("decoracaoJogadores")) return;
+	const aluno = alunoDoQuarto(cena);
+	if (!aluno) return;
+	const dono = CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER;
+	const ownership = {};
+	for (const usuario of game.users) {
+		if (usuario.isGM || !aluno.testUserPermission(usuario, "OWNER")) continue;
+		if ((cena.ownership[usuario.id] ?? 0) < dono) ownership[usuario.id] = dono;
+	}
+	if (Object.keys(ownership).length) await cena.update({ ownership });
+	for (const [tipo, colecao, alvo] of [
+		["Tile", cena.tiles, RESERVA_TILES],
+		["AmbientLight", cena.lights, RESERVA_LUZES]
+	]) {
+		const faltam = alvo - colecao.filter(ehReserva).length;
+		if (faltam > 0) await cena.createEmbeddedDocuments(tipo, Array.from({ length: faltam }, () => dadosReserva(tipo, cena)));
+	}
+}
+
+export async function prepararQuartos() {
+	if (!game.user.isGM) return;
+	for (const cena of game.scenes) {
+		if (!ehQuarto(cena)) continue;
+		try {
+			await prepararQuarto(cena);
+		} catch (e) {
+			console.warn(`${MODULO} | não deu para preparar o quarto ${cena.name}`, e);
+		}
+	}
 }
 
 async function garantirPasta(caminho) {
@@ -541,16 +648,19 @@ async function garantirPasta(caminho) {
 }
 
 /* Faz o pedido valendo as regras: só no quarto do aluno do usuário e só nas peças da decoração. */
-async function executar(acao, dados, usuario) {
+async function executar(acao, dados, usuario, { local = false } = {}) {
 	const cena = game.scenes.get(dados?.cena);
 	if (!cena) throw new Error("Quarto não encontrado.");
 	if (!podeDecorar(cena, usuario)) throw new Error("Você não pode decorar este quarto.");
 	const tipo = dados.tipo;
 	if (["criar", "atualizar", "remover"].includes(acao) && !TIPOS.has(tipo)) throw new Error("Tipo inválido.");
+	if (local && !cena.testUserPermission(usuario, "OWNER")) {
+		throw new Error("Para decorar sem o mestre, ele precisa entrar uma vez depois da atualização para liberar o quarto.");
+	}
 	const colecao = tipo === "Tile" ? cena.tiles : cena.lights;
 	const daDecoracao = (id) => {
 		const doc = colecao.get(id);
-		if (!doc || !decoracaoDe(doc)) throw new Error("Só dá para mexer nas peças da decoração.");
+		if (!doc || !ehPeca(doc)) throw new Error("Só dá para mexer nas peças da decoração.");
 		return doc;
 	};
 	const opcoes = { academiaUsuario: usuario.id };
@@ -559,8 +669,19 @@ async function executar(acao, dados, usuario) {
 		case "criar": {
 			const docs = (dados.docs ?? []).slice(0, 20).map((d) => ({
 				...(tipo === "Tile" ? limparTile(d) : limparLuz(d)),
-				flags: flagsDecoracao(d)
+				flags: flagsDecoracao(d, { completo: local })
 			}));
+			if (local) {
+				/* Sem mestre: cada peça nova ocupa uma reserva do quarto. */
+				const livres = colecao.filter(ehReserva);
+				if (livres.length < docs.length) {
+					throw new Error("As peças de reserva do quarto acabaram. Quando o mestre entrar, o quarto ganha mais.");
+				}
+				const padrao = tipo === "Tile" ? TILE_PADRAO : LUZ_PADRAO;
+				const mudancas = docs.map((d, i) => ({ ...foundry.utils.mergeObject(foundry.utils.deepClone(padrao), d), _id: livres[i].id }));
+				await cena.updateEmbeddedDocuments(tipo, mudancas, opcoes);
+				return mudancas.map((m) => m._id);
+			}
 			const criados = await cena.createEmbeddedDocuments(tipo, docs, opcoes);
 			return criados.map((c) => c.id);
 		}
@@ -574,7 +695,9 @@ async function executar(acao, dados, usuario) {
 		}
 		case "remover": {
 			const ids = (dados.ids ?? []).slice(0, 40).filter((id) => daDecoracao(id));
-			await cena.deleteEmbeddedDocuments(tipo, ids, opcoes);
+			/* Sem mestre: a peça volta a ser reserva em vez de ser apagada. */
+			if (local) await cena.updateEmbeddedDocuments(tipo, ids.map((id) => ({ ...dadosReserva(tipo, cena), _id: id })), opcoes);
+			else await cena.deleteEmbeddedDocuments(tipo, ids, opcoes);
 			return true;
 		}
 		case "ambiente": {
@@ -589,6 +712,7 @@ async function executar(acao, dados, usuario) {
 			const tipoImagem = texto.match(/^data:(image\/(webp|png|jpeg));base64,/);
 			if (!tipoImagem) throw new Error("Imagem inválida.");
 			if (texto.length > 4_000_000) throw new Error("Imagem grande demais.");
+			if (local && !usuario.can("FILES_UPLOAD")) throw new Error("Enviar imagens do computador precisa do mestre conectado.");
 			const binario = Uint8Array.from(atob(texto.slice(tipoImagem[0].length)), (c) => c.charCodeAt(0));
 			const ext = tipoImagem[2] === "jpeg" ? "jpg" : tipoImagem[2];
 			const aluno = alunoDoQuarto(cena);

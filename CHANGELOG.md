@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.31.0
+
+- Decoração dos quartos **sem o mestre conectado**: o aluno põe, ajusta e tira móveis, quadros e luzes, e muda a escuridão, mesmo com o mestre fora. Quando o mestre entra, o módulo prepara cada quarto: os donos do aluno viram donos da cena e o quarto guarda 16 peças e 6 luzes de reserva, invisíveis. Sem mestre, pôr uma peça ocupa uma reserva e remover devolve a peça à reserva; quando as reservas acabam, um aviso pede para esperar o mestre. Enviar imagem do computador sem o mestre só funciona se o jogador tiver a permissão de enviar arquivos.
+- Aba Peças: as setas sobem ou descem a peça **uma camada por clique**, trocando de lugar com a vizinha da lista. Com Shift, a peça vai direto para a frente ou para trás de tudo, como antes.
+
 ## 1.30.0
 
 - Carta de personagem: minimizada, o ícone mostra o PV e o PM num anel em volta da arte, sem números: o PV no anel de dentro (verde, âmbar quando ferido, vermelho em estado grave) e o PM no de fora, em azul. O anel acompanha o dano em tempo real e segue a mesma regra das barras: personagens de jogador sempre, os do mestre só quando ele libera.
