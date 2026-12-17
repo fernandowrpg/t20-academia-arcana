@@ -489,6 +489,33 @@ img.aa-quarto-pintura {
 	grid-template-columns: 4.8rem 1fr;
 }
 
+.aa-quarto-luz-campos .aa-quarto-inativo {
+	opacity: 0.45;
+}
+
+.aa-quarto-luz-avancado {
+	margin-top: 0.35rem;
+	font-size: 0.8rem;
+}
+
+.aa-quarto-luz-avancado summary {
+	cursor: pointer;
+	opacity: 0.85;
+}
+
+.aa-quarto-luz-marcas {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.15rem 0.75rem;
+	margin-top: 0.35rem;
+}
+
+.aa-quarto-luz-marcas label {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+}
+
 .aa-quarto-luz-campos output {
 	min-width: 2.4rem;
 	text-align: right;

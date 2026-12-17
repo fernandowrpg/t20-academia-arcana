@@ -18,6 +18,7 @@ import {
 	moveisDoQuarto,
 	nomeEnviado,
 	lerCatalogo,
+	opcoesNativasDeLuz,
 	luzesDoQuarto,
 	pecasDoQuarto,
 	pedir,
@@ -152,6 +153,8 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		this.busca = "";
 		this.escala = 1;
 		this.quadro = { imagem: "", moldura: "madeira", formato: "retrato", tamanho: 1 };
+		/* Luzes com os ajustes avançados abertos, para não fecharem a cada mudança. */
+		this.luzesAbertas = new Set();
 		this.renderizarDepois = foundry.utils.debounce(() => this.rendered && this.render(), 120);
 		/* Ajustar no mapa: ligado enquanto a janela está aberta, até o usuário desligar. */
 		this.ajustar = true;
@@ -240,9 +243,32 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 				escuridaoPct: Math.round(env.darknessLevel * 100),
 				luzGlobal: env.globalLight.enabled,
 				presets: Object.entries(LUZES).map(([id, l]) => ({ id, ...l })),
-				luzes: luzesDoQuarto(cena).map((l) => ({ ...camposDaLuz(l), intensidadePct: Math.round(l.config.alpha * 100), brilhoPct: Math.round(camposDaLuz(l).brilho * 100), animacoes: Object.entries(ANIMACOES).map(([v, r]) => ({ v, r, sel: v === (l.config.animation?.type ?? "") })) }))
+				luzes: luzesDoQuarto(cena).map((l) => this.#contextoDaLuz(l))
 			},
 			pecas
+		};
+	}
+
+	/* Campos de uma luz para a lista: percentuais para os controles e as listas nativas do Foundry. */
+	#contextoDaLuz(luz) {
+		const c = camposDaLuz(luz);
+		const nativas = opcoesNativasDeLuz();
+		const pct = (v) => Math.round(v * 100);
+		const efeitos = c.negativa ? nativas.efeitosEscuridao : nativas.efeitosLuz;
+		if (c.animacao && !efeitos[c.animacao]) efeitos[c.animacao] = ANIMACOES[c.animacao] ?? c.animacao;
+		return {
+			...c,
+			intensidadePct: pct(c.intensidade),
+			brilhoPct: pct(c.brilho),
+			luminosidadePct: pct(c.luminosidade),
+			atenuacaoPct: pct(c.atenuacao),
+			saturacaoPct: pct(c.saturacao),
+			contrastePct: pct(c.contraste),
+			sombrasPct: pct(c.sombras),
+			emCone: c.angulo < 360,
+			aberta: this.luzesAbertas.has(c.id),
+			animacoes: Object.entries(efeitos).map(([v, r]) => ({ v, r, sel: v === c.animacao })),
+			tecnicas: nativas.tecnicas.map((t) => ({ ...t, sel: t.v === c.tecnica }))
 		};
 	}
 
@@ -290,7 +316,14 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 			campo.addEventListener("change", (e) => this.#editarLuz(e.target.closest("[data-luz]").dataset.luz));
 			if (campo.type === "range") campo.addEventListener("input", (e) => {
 				const saida = e.target.parentElement.querySelector("output");
-				if (saida) saida.textContent = e.target.dataset.luzCampo === "raio" ? `${e.target.value} q` : `${e.target.value}%`;
+				if (saida) saida.textContent = `${e.target.value}${e.target.dataset.sufixo ?? "%"}`;
+			});
+		}
+		for (const detalhes of html.querySelectorAll("details[data-luz-avancado]")) {
+			detalhes.addEventListener("toggle", () => {
+				const id = detalhes.closest("[data-luz]").dataset.luz;
+				if (detalhes.open) this.luzesAbertas.add(id);
+				else this.luzesAbertas.delete(id);
 			});
 		}
 		for (const linha of html.querySelectorAll("[data-grupo], [data-luz]")) {
@@ -354,21 +387,41 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		const linha = this.element.querySelector(`[data-luz="${id}"]`);
 		const luz = this.cena.lights.get(id);
 		if (!linha || !luz) return;
-		const v = (campo) => linha.querySelector(`[data-luz-campo="${campo}"]`)?.value;
+		const campo = (nome) => linha.querySelector(`[data-luz-campo="${nome}"]`);
+		const v = (nome) => campo(nome)?.value;
+		const pct = (nome) => Number(v(nome)) / 100;
+		const marcado = (nome) => !!campo(nome)?.checked;
+		const negativa = marcado("negativa");
+		/* Ao trocar entre luz e escuridão, o efeito da outra lista não vale mais. */
+		const efeitos = negativa ? opcoesNativasDeLuz().efeitosEscuridao : opcoesNativasDeLuz().efeitosLuz;
+		const animacao = efeitos[v("animacao")] ? v("animacao") : "";
 		const dados = dadosDaLuz(
 			{
 				x: luz.x,
 				y: luz.y,
 				cor: v("cor"),
 				raio: Number(v("raio")),
-				brilho: Number(v("brilho")) / 100,
-				intensidade: Number(v("intensidade")) / 100,
-				animacao: v("animacao"),
-				velocidade: Number(v("velocidade"))
+				brilho: pct("brilho"),
+				intensidade: pct("intensidade"),
+				animacao,
+				velocidade: Number(v("velocidade")),
+				forcaEfeito: Number(v("forcaEfeito")),
+				reverso: marcado("reverso"),
+				angulo: Number(v("angulo")),
+				direcao: Number(v("direcao")),
+				tecnica: v("tecnica") ? Number(v("tecnica")) : undefined,
+				luminosidade: pct("luminosidade"),
+				atenuacao: pct("atenuacao"),
+				saturacao: pct("saturacao"),
+				contraste: pct("contraste"),
+				sombras: pct("sombras"),
+				negativa,
+				paredes: marcado("paredes"),
+				visao: marcado("visao")
 			},
 			this.cena
 		);
-		await this.#pedir("atualizar", { tipo: "AmbientLight", mudancas: [{ _id: id, config: dados.config }] });
+		await this.#pedir("atualizar", { tipo: "AmbientLight", mudancas: [{ _id: id, rotation: dados.rotation, walls: dados.walls, vision: dados.vision, config: dados.config }] });
 	}
 
 	async #enviarArquivo(arquivo, destino = "quadro") {
@@ -535,10 +588,10 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		const id = alvo.dataset.preset;
 		const p = LUZES[id];
 		const raioPx = p.raio * canvas.grid.size;
-		const r = await Posicionador.iniciar({ luz: { cor: p.cor, raioPx, brilho: p.brilho }, camadas: [], largura: 0, altura: 0 });
+		const r = await Posicionador.iniciar({ luz: { cor: p.cor, raioPx, brilho: p.brilho, angulo: p.angulo ?? 360 }, camadas: [], largura: 0, altura: 0 });
 		if (!r) return;
 		const raio = Math.round((r.raioPx / canvas.grid.size) * 4) / 4;
-		const dados = dadosDaLuz({ x: r.cx, y: r.cy, cor: p.cor, raio, brilho: p.brilho, intensidade: p.intensidade, animacao: p.animacao, velocidade: p.velocidade, nome: p.rotulo, preset: id }, this.cena);
+		const dados = dadosDaLuz({ x: r.cx, y: r.cy, cor: p.cor, raio, brilho: p.brilho, intensidade: p.intensidade, animacao: p.animacao, velocidade: p.velocidade, angulo: p.angulo, direcao: r.rotacao, negativa: p.negativa, nome: p.rotulo, preset: id }, this.cena);
 		await this.#pedir("criar", { tipo: "AmbientLight", docs: [dados] });
 		this.aba = "luz";
 	}
@@ -549,9 +602,9 @@ export class QuartoApp extends HandlebarsApplicationMixin(ApplicationV2) {
 		if (!luz) return;
 		const raioPx = (luz.config.dim / (this.cena.grid.distance || 1)) * canvas.grid.size;
 		const cor = luz.config.color?.css ?? "#ffffff";
-		const r = await Posicionador.iniciar({ luz: { cor, raioPx, brilho: luz.config.dim ? luz.config.bright / luz.config.dim : 0 }, camadas: [], largura: 0, altura: 0, centro: { x: luz.x, y: luz.y } });
+		const r = await Posicionador.iniciar({ luz: { cor, raioPx, brilho: luz.config.dim ? luz.config.bright / luz.config.dim : 0, angulo: luz.config.angle ?? 360 }, camadas: [], largura: 0, altura: 0, rotacao: luz.rotation ?? 0, centro: { x: luz.x, y: luz.y } });
 		if (!r) return;
-		const mudanca = { _id: luz.id, x: Math.round(r.cx), y: Math.round(r.cy) };
+		const mudanca = { _id: luz.id, x: Math.round(r.cx), y: Math.round(r.cy), rotation: Math.round(r.rotacao) };
 		if (Math.abs(r.raioPx - raioPx) > 1) {
 			const fator = r.raioPx / raioPx;
 			mudanca.config = { dim: luz.config.dim * fator, bright: luz.config.bright * fator };

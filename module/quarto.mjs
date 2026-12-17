@@ -185,7 +185,11 @@ export const LUZES = {
 	fatuo: { rotulo: "Fogo-fátuo", icone: "fa-solid fa-wand-sparkles", cor: "#a5ff8a", raio: 3, brilho: 0.2, intensidade: 0.5, animacao: "fairy", velocidade: 3 },
 	estrelas: { rotulo: "Céu estrelado", icone: "fa-solid fa-star", cor: "#b9a6ff", raio: 5, brilho: 0.2, intensidade: 0.4, animacao: "starlight", velocidade: 2 },
 	luar: { rotulo: "Luar", icone: "fa-solid fa-moon", cor: "#9fb6ff", raio: 6, brilho: 0.45, intensidade: 0.3, animacao: "", velocidade: 1 },
-	dia: { rotulo: "Luz do dia", icone: "fa-solid fa-sun", cor: "#fff4d6", raio: 8, brilho: 0.6, intensidade: 0.25, animacao: "", velocidade: 1 }
+	dia: { rotulo: "Luz do dia", icone: "fa-solid fa-sun", cor: "#fff4d6", raio: 8, brilho: 0.6, intensidade: 0.25, animacao: "", velocidade: 1 },
+	/* Em cone: a roda do mouse gira a direção na hora de pôr. */
+	foco: { rotulo: "Foco (cone)", icone: "fa-solid fa-caret-down", cor: "#fff1c4", raio: 6, brilho: 0.5, intensidade: 0.35, animacao: "", velocidade: 1, angulo: 60 },
+	janela: { rotulo: "Sol pela janela", icone: "fa-solid fa-table-cells-large", cor: "#ffe9b0", raio: 6, brilho: 0.4, intensidade: 0.3, animacao: "", velocidade: 1, angulo: 100 },
+	sombra: { rotulo: "Sombra mágica", icone: "fa-solid fa-circle-half-stroke", cor: "#2a1f3d", raio: 3, brilho: 0.5, intensidade: 0.5, animacao: "", velocidade: 1, negativa: true }
 };
 
 export const ANIMACOES = {
@@ -202,22 +206,54 @@ export const ANIMACOES = {
 	rainbowswirl: "Arco-íris"
 };
 
-/* Dados de uma AmbientLight a partir dos campos simples da interface. */
-export function dadosDaLuz({ x, y, cor, raio, brilho, intensidade, animacao, velocidade, nome, preset }, cena = canvas.scene) {
+/* Opções nativas do Foundry para as luzes: técnicas de cor e efeitos (de luz e de escuridão), com os nomes traduzidos. */
+export function opcoesNativasDeLuz() {
+	const shader = foundry.canvas?.rendering?.shaders?.AdaptiveLightingShader ?? globalThis.AdaptiveLightingShader;
+	const tecnicas = Object.values(shader?.SHADER_TECHNIQUES ?? {}).map((t) => ({ v: t.id, r: game.i18n.localize(t.label) }));
+	const efeitos = (lista) => ({
+		"": "Nenhum",
+		...Object.fromEntries(Object.entries(lista ?? {}).map(([k, a]) => [k, ANIMACOES[k] ?? game.i18n.localize(a.label ?? k)]))
+	});
+	return { tecnicas, efeitosLuz: efeitos(CONFIG.Canvas.lightAnimations), efeitosEscuridao: efeitos(CONFIG.Canvas.darknessAnimations) };
+}
+
+const faixa = (v, min, max) => Math.min(max, Math.max(min, Number(v) || 0));
+
+/* Dados de uma AmbientLight a partir dos campos simples da interface. Campos avançados sem valor ficam no padrão do Foundry. */
+export function dadosDaLuz(campos, cena = canvas.scene) {
+	const { x, y, cor, raio, brilho, intensidade, animacao, velocidade, nome, preset } = campos;
 	const unidade = cena?.grid?.distance || 1;
 	const dim = Math.max(0.25, Number(raio) || 1) * unidade;
-	return {
+	const config = {
+		dim,
+		bright: dim * faixa(brilho, 0, 1),
+		color: cor || null,
+		alpha: faixa(intensidade, 0, 1),
+		angle: campos.angulo === undefined ? 360 : faixa(campos.angulo, 1, 360),
+		animation: {
+			type: animacao || null,
+			speed: Number(velocidade) || 1,
+			intensity: campos.forcaEfeito === undefined ? 5 : faixa(campos.forcaEfeito, 1, 10),
+			reverse: !!campos.reverso
+		}
+	};
+	if (campos.tecnica !== undefined) config.coloration = Math.round(Number(campos.tecnica) || 0);
+	if (campos.luminosidade !== undefined) config.luminosity = faixa(campos.luminosidade, -1, 1);
+	if (campos.atenuacao !== undefined) config.attenuation = faixa(campos.atenuacao, 0, 1);
+	if (campos.saturacao !== undefined) config.saturation = faixa(campos.saturacao, -1, 1);
+	if (campos.contraste !== undefined) config.contrast = faixa(campos.contraste, -1, 1);
+	if (campos.sombras !== undefined) config.shadows = faixa(campos.sombras, 0, 1);
+	if (campos.negativa !== undefined) config.negative = !!campos.negativa;
+	const dados = {
 		x: Math.round(x),
 		y: Math.round(y),
-		config: {
-			dim,
-			bright: dim * Math.min(1, Math.max(0, Number(brilho) || 0)),
-			color: cor || null,
-			alpha: Math.min(1, Math.max(0, Number(intensidade) || 0)),
-			animation: { type: animacao || null, speed: Number(velocidade) || 1, intensity: 5 }
-		},
+		rotation: Math.round(Number(campos.direcao) || 0) % 360,
+		config,
 		flags: { [MODULO]: { [FLAG_DECOR]: { tipo: "luz", nome: nome || "", preset: preset || "" } } }
 	};
+	if (campos.paredes !== undefined) dados.walls = !!campos.paredes;
+	if (campos.visao !== undefined) dados.vision = !!campos.visao;
+	return dados;
 }
 
 /* Campos simples de uma luz existente (o inverso de dadosDaLuz). */
@@ -235,6 +271,19 @@ export function camposDaLuz(luz) {
 		intensidade: c.alpha,
 		animacao: c.animation?.type ?? "",
 		velocidade: c.animation?.speed ?? 1,
+		forcaEfeito: c.animation?.intensity ?? 5,
+		reverso: !!c.animation?.reverse,
+		angulo: c.angle ?? 360,
+		direcao: Math.round(luz.rotation ?? 0),
+		tecnica: c.coloration ?? 1,
+		luminosidade: c.luminosity ?? 0.5,
+		atenuacao: c.attenuation ?? 0.5,
+		saturacao: c.saturation ?? 0,
+		contraste: c.contrast ?? 0,
+		sombras: c.shadows ?? 0,
+		negativa: !!c.negative,
+		paredes: luz.walls !== false,
+		visao: !!luz.vision,
 		oculta: luz.hidden
 	};
 }
@@ -450,14 +499,22 @@ function limparTile(d) {
 function limparLuz(d) {
 	const out = {};
 	for (const k of ["x", "y", "rotation"]) if (d[k] !== undefined) out[k] = Number(d[k]) || 0;
-	if (d.hidden !== undefined) out.hidden = !!d.hidden;
+	for (const k of ["hidden", "walls", "vision"]) if (d[k] !== undefined) out[k] = !!d[k];
 	if (d.config) {
 		const c = d.config;
 		out.config = {};
 		for (const k of ["dim", "bright", "alpha"]) if (c[k] !== undefined) out.config[k] = Math.max(0, Number(c[k]) || 0);
 		if (c.color !== undefined) out.config.color = c.color || null;
-		if (c.animation) out.config.animation = { type: c.animation.type || null, speed: Number(c.animation.speed) || 1, intensity: Number(c.animation.intensity) || 5 };
+		if (c.animation) {
+			out.config.animation = { type: c.animation.type || null, speed: Number(c.animation.speed) || 1, intensity: faixa(c.animation.intensity || 5, 1, 10) };
+			if (c.animation.reverse !== undefined) out.config.animation.reverse = !!c.animation.reverse;
+		}
 		if (out.config.dim !== undefined) out.config.dim = Math.min(out.config.dim, 60);
+		if (c.angle !== undefined) out.config.angle = faixa(c.angle, 1, 360);
+		if (c.coloration !== undefined) out.config.coloration = Math.round(faixa(c.coloration, 0, 20));
+		for (const k of ["luminosity", "saturation", "contrast"]) if (c[k] !== undefined) out.config[k] = faixa(c[k], -1, 1);
+		for (const k of ["attenuation", "shadows"]) if (c[k] !== undefined) out.config[k] = faixa(c[k], 0, 1);
+		if (c.negative !== undefined) out.config.negative = !!c.negative;
 	}
 	return out;
 }
@@ -610,7 +667,6 @@ export class Posicionador {
 		this.altura = altura;
 		this.rotacao = rotacao;
 		this.luz = luz;
-		if (luz) luz.raioInicial = luz.raioPx;
 		this.centro = centro;
 		this.ocultar = ocultar;
 		this.promessa = new Promise((r) => (this.resolver = r));
@@ -623,12 +679,8 @@ export class Posicionador {
 		this.conteudo = new PIXI.Container();
 		this.raiz.addChild(this.conteudo);
 		if (this.luz) {
-			const g = new PIXI.Graphics();
-			const cor = Number(`0x${(this.luz.cor || "#ffffff").replace("#", "").slice(0, 6)}`);
-			g.beginFill(cor, 0.18).lineStyle(3, cor, 0.9).drawCircle(0, 0, this.luz.raioPx).endFill();
-			g.beginFill(cor, 0.35).lineStyle(0).drawCircle(0, 0, Math.max(6, this.luz.raioPx * (this.luz.brilho || 0.3))).endFill();
-			g.beginFill(0xffffff, 1).lineStyle(2, 0x000000, 0.8).drawCircle(0, 0, 8).endFill();
-			this.conteudo.addChild(g);
+			this.grafLuz = new PIXI.Graphics();
+			this.raiz.addChild(this.grafLuz);
 		}
 		for (const camada of this.camadas) {
 			const textura = await foundry.canvas.loadTexture(camada.src);
@@ -677,7 +729,7 @@ export class Posicionador {
 					this.largura = Math.max(10, this.largura * f);
 					this.altura = Math.max(10, this.altura * f);
 				}
-			} else if (!this.luz) {
+			} else if (!this.luz || this.emCone) {
 				this.rotacao = (this.rotacao + sentido * (e.shiftKey ? 1 : 15) + 360) % 360;
 			}
 			this.desenhar();
@@ -706,7 +758,7 @@ export class Posicionador {
 			this.cy = r.y + r.height / 2;
 		}
 		this.raiz.position.set(this.cx, this.cy);
-		ui.notifications.info(this.luz ? "Clique no mapa para pôr a luz. Ctrl + roda muda o alcance; botão direito ou Esc cancela." : "Clique no mapa para soltar. Roda gira (Shift: 1°), Ctrl + roda muda o tamanho; botão direito ou Esc cancela.");
+		ui.notifications.info(this.luz ? `Clique no mapa para pôr a luz. ${this.emCone ? "Roda gira o cone (Shift: 1°), " : ""}Ctrl + roda muda o alcance; botão direito ou Esc cancela.` : "Clique no mapa para soltar. Roda gira (Shift: 1°), Ctrl + roda muda o tamanho; botão direito ou Esc cancela.");
 	}
 
 	posicionar(e) {
@@ -742,12 +794,37 @@ export class Posicionador {
 		}
 		this.contorno.clear();
 		if (this.luz) {
-			const filho = this.conteudo.children[0];
-			const escala = this.luz.raioPx / this.luz.raioInicial;
-			filho.scale.set(escala);
+			this.desenharLuz();
 		} else {
 			this.contorno.lineStyle(2, 0xc9a227, 0.9).drawRect(-this.largura / 2, -this.altura / 2, this.largura, this.altura);
 		}
+	}
+
+	/* A luz em círculo ou, com abertura menor que 360°, em cone (rotação 0 aponta para baixo, como no Foundry). */
+	get emCone() {
+		return (this.luz?.angulo ?? 360) < 360;
+	}
+
+	desenharLuz() {
+		const g = this.grafLuz;
+		const { raioPx } = this.luz;
+		const cor = Number(`0x${(this.luz.cor || "#ffffff").replace("#", "").slice(0, 6)}`);
+		const forte = Math.max(6, raioPx * (this.luz.brilho || 0.3));
+		g.clear();
+		if (this.emCone) {
+			const meio = ((this.rotacao + 90) * Math.PI) / 180;
+			const metade = ((this.luz.angulo / 2) * Math.PI) / 180;
+			const fatia = (r) => g.moveTo(0, 0).arc(0, 0, r, meio - metade, meio + metade).lineTo(0, 0);
+			g.beginFill(cor, 0.18).lineStyle(3, cor, 0.9);
+			fatia(raioPx);
+			g.endFill().beginFill(cor, 0.35).lineStyle(0);
+			fatia(forte);
+			g.endFill();
+		} else {
+			g.beginFill(cor, 0.18).lineStyle(3, cor, 0.9).drawCircle(0, 0, raioPx).endFill();
+			g.beginFill(cor, 0.35).lineStyle(0).drawCircle(0, 0, forte).endFill();
+		}
+		g.beginFill(0xffffff, 1).lineStyle(2, 0x000000, 0.8).drawCircle(0, 0, 8).endFill();
 	}
 
 	encerrar(resultado) {

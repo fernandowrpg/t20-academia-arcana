@@ -3,6 +3,8 @@
 ## 1.30.0
 
 - Carta de personagem: minimizada, o ícone mostra o PV e o PM num anel em volta da arte, sem números: o PV no anel de dentro (verde, âmbar quando ferido, vermelho em estado grave) e o PM no de fora, em azul. O anel acompanha o dano em tempo real e segue a mesma regra das barras: personagens de jogador sempre, os do mestre só quando ele libera.
+- Decoração dos quartos, aba Iluminação: cada luz ganha **Abertura** e **Direção**, para virar um cone (360° é o círculo de sempre), e todos os efeitos nativos do Foundry na lista de efeitos, com a força do efeito. Em *Mais ajustes de luz*: técnica de cor, luminosidade, atenuação, saturação, contraste e sombras, além de escuridão (a luz escurece a área, com os efeitos de escuridão do Foundry), barrada por paredes, dá visão e efeito ao contrário.
+- Novas luzes prontas: *Foco (cone)*, *Sol pela janela* e *Sombra mágica*. Ao pôr ou mover uma luz em cone, a roda do mouse gira a direção (Shift: de 1 em 1°) e a prévia mostra o cone.
 
 ## 1.29.0
 
