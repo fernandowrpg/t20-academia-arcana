@@ -6,7 +6,7 @@ import { PainelFlutuante } from "./painel.mjs";
  * Carta de personagem: a arte de um personagem como uma carta no lado esquerdo da tela, que entra
  * de costas e vira (flip) para mostrar a frente. O mestre mostra a carta a todos pelo painel da cena
  * ou pelo HUD do token; no combate, a carta de quem está na vez aparece sozinha e sai quando o turno passa.
- * É um painel flutuante: arrasta pelo topo e minimiza num ícone redondo com a arte.
+ * É um painel flutuante: arrasta pelo topo e minimiza num ícone redondo com a arte, com PV e PM num anel em volta.
  */
 
 const EVENTO = `module.${MODULO}`;
@@ -40,7 +40,8 @@ export function dadosDoToken(token, origem) {
 
 const ESTADO_PV = { ileso: "Ileso", leve: "Ferido leve", ferido: "Ferido", critico: "Estado grave", caido: "Caído" };
 
-/* Barras de PV e PM na base da carta, sem números: só a proporção e, no PV, o estado. */
+/* Barras de PV e PM na base da carta, sem números: só a proporção e, no PV, o estado.
+ * Minimizada, viram um anel em volta do ícone: o PV por dentro (raio 41) e o PM por fora (raio 47). */
 function barrasDoToken(token) {
 	/* Personagens de jogador mostram sempre; os do mestre, só se ele liberou (o mestre sempre vê). */
 	if (!token?.actor) return [];
@@ -48,9 +49,9 @@ function barrasDoToken(token) {
 	const atributos = token?.actor?.system?.attributes ?? {};
 	const barras = [];
 	const pv = recurso(atributos.pv);
-	if (pv?.max > 0) barras.push({ tipo: "pv", pct: pv.pct, faixa: pv.faixa, dica: `Vida: ${ESTADO_PV[pv.faixa]}` });
+	if (pv?.max > 0) barras.push({ tipo: "pv", raio: 41, pct: pv.pct, faixa: pv.faixa, dica: `Vida: ${ESTADO_PV[pv.faixa]}` });
 	const pm = recurso(atributos.pm);
-	if (pm?.max > 0) barras.push({ tipo: "pm", pct: pm.pct, faixa: pm.faixa, dica: "Mana" });
+	if (pm?.max > 0) barras.push({ tipo: "pm", raio: 47, pct: pm.pct, faixa: pm.faixa, dica: "Mana" });
 	return barras;
 }
 
@@ -141,12 +142,16 @@ export class CartaApp extends PainelFlutuante {
 		if (!el || !this.dados) return;
 		const barras = barrasDoToken(this.token);
 		const atuais = el.querySelectorAll(".aa-carta-barras .aa-barra");
-		if (atuais.length !== barras.length) return this.instancia.render();
+		const aneis = el.querySelectorAll(".aa-carta-anel .aa-anel");
+		if (atuais.length !== barras.length || aneis.length !== barras.length) return this.instancia.render();
 		barras.forEach((b, i) => {
 			const barra = atuais[i];
 			barra.className = `aa-barra aa-barra-${b.tipo} faixa-${b.faixa}`;
 			barra.dataset.tooltip = b.dica;
 			barra.querySelector(".aa-barra-nivel").style.width = `${b.pct}%`;
+			/* O anel do ícone minimizado acompanha as barras. */
+			aneis[i].setAttribute("class", `aa-anel aa-anel-${b.tipo} faixa-${b.faixa}`);
+			aneis[i].querySelector(".aa-anel-nivel").setAttribute("stroke-dasharray", `${b.pct} 100`);
 		});
 	}
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.30.0
+
+- Carta de personagem: minimizada, o ícone mostra o PV e o PM num anel em volta da arte, sem números: o PV no anel de dentro (verde, âmbar quando ferido, vermelho em estado grave) e o PM no de fora, em azul. O anel acompanha o dano em tempo real e segue a mesma regra das barras: personagens de jogador sempre, os do mestre só quando ele libera.
+
 ## 1.29.0
 
 - Teste estendido: botão *Gerador* no editor, abaixo de *Importar*, que abre o [gerador de testes estendidos](https://fernandowrpg.github.io/t20-academia-arcana/teste-estendido/) numa nova aba. Lá você monta o teste e cola a macro em *Importar*.

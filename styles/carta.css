@@ -336,8 +336,57 @@ body .academia-arcana.aa-painel.aa-carta-painel.minimizado {
 }
 
 body .academia-arcana.aa-painel.aa-carta-painel.minimizado .aa-painel-topo {
-	overflow: hidden;
+	overflow: visible;
 	background: none !important;
+}
+
+/* Anel de PV (por dentro) e PM (por fora) em volta do ícone, sem números. */
+.aa-carta-painel:not(.minimizado) .aa-carta-anel {
+	display: none;
+}
+
+body .academia-arcana.aa-painel.aa-carta-painel.minimizado .aa-painel-topo > .aa-carta-anel {
+	display: block !important;
+	position: absolute;
+	inset: -9px;
+	width: calc(100% + 18px);
+	height: calc(100% + 18px);
+	overflow: visible;
+	pointer-events: none;
+	transform: rotate(-90deg);
+}
+
+.aa-carta-anel circle {
+	fill: none;
+}
+
+.aa-carta-anel .aa-anel-trilho {
+	stroke: rgba(0, 0, 0, 0.6);
+	stroke-width: 7;
+}
+
+.aa-carta-anel .aa-anel-nivel {
+	stroke: var(--aa-verde, #5cc28a);
+	stroke-width: 5;
+	filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.8));
+	transition: stroke-dasharray 0.3s ease, stroke 0.3s ease;
+}
+
+.aa-carta-anel .aa-anel-pm .aa-anel-trilho {
+	stroke-width: 6;
+}
+
+.aa-carta-anel .aa-anel-pm .aa-anel-nivel {
+	stroke: var(--aa-azul, #5b9be0);
+	stroke-width: 4;
+}
+
+.aa-carta-anel .aa-anel-pv.faixa-ferido .aa-anel-nivel {
+	stroke: var(--aa-ambar, #e0a84f);
+}
+
+.aa-carta-anel .aa-anel-pv:is(.faixa-critico, .faixa-caido) .aa-anel-nivel {
+	stroke: var(--aa-vermelho, #e06c6c);
 }
 
 .aa-carta-painel.minimizado .aa-carta-icone {

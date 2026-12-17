@@ -1,6 +1,16 @@
 <div class="aa-painel-conteudo">
 	<header class="aa-painel-topo">
 		<img class="aa-carta-icone" src="{{img}}" alt="">
+		{{#if barras.length}}
+		<svg class="aa-carta-anel" viewBox="0 0 100 100" aria-hidden="true">
+			{{#each barras}}
+			<g class="aa-anel aa-anel-{{tipo}} faixa-{{faixa}}">
+				<circle class="aa-anel-trilho" cx="50" cy="50" r="{{raio}}"></circle>
+				<circle class="aa-anel-nivel" cx="50" cy="50" r="{{raio}}" pathLength="100" stroke-dasharray="{{pct}} 100"></circle>
+			</g>
+			{{/each}}
+		</svg>
+		{{/if}}
 		<strong>{{nome}}</strong>
 		<span class="aa-painel-acoes">
 			<a data-action="minimizar" data-tooltip="{{#if minimizado}}Mostrar a carta{{else}}Minimizar a carta{{/if}}"><i class="fa-solid {{#if minimizado}}fa-window-maximize{{else}}fa-window-minimize{{/if}}"></i></a>
